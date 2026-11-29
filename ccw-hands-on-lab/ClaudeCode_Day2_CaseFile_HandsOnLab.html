@@ -60,7 +60,7 @@
 <h1>8월에 무슨 일이 있었나</h1>
 <div class="subtitle">엑셀 정리, 조사팀, 검산, 비용, 내 Skill과 플러그인</div>
 <p class="lede">
-    지어낸 이커머스 회사 다온마켓의 엑셀 여섯 개에서 <strong>8월에 무슨 일이 있었는지</strong> 찾습니다.
+    가상 이커머스 회사 다온마켓의 엑셀 여섯 개에서 <strong>8월에 무슨 일이 있었는지</strong> 찾습니다.
     코드를 작성하지 않고 말로 요청합니다. 요청할 때마다 대시보드에 패널이 늘어나고 그 화면을 눌러 가며 다음 단서를 찾습니다.
     마지막에는 오늘 한 일을 내 Skill과 플러그인으로 묶어 가져갑니다. 각자 자기 속도로 진행합니다.
   </p>
@@ -90,8 +90,8 @@
 
 <div class="original-main">
 <figure style="margin:14px 0 18px;">
-<img alt="패널이 늘어난 대시보드 예시. 위쪽에 찾기 상자와 검산 표시가 있고 아래로 단서 한 줄, 숫자 카드 네 장, 선 그래프 두 개, 막대 순위 두 개, 히트맵이 이어진다" loading="lazy" src="assets/day2-lab/dashboard.png" style="width:100%; max-width:1100px; display:block; border:1px solid var(--line); border-radius:10px;"/>
-<figcaption style="margin-top:6px; font-size:13px; color:var(--muted);">오늘 만들 화면의 예시입니다. 요청할 때마다 패널이 하나씩 늘어납니다. 막대, 선의 점, 칸을 누르면 모든 패널이 그 조건으로 좁혀집니다.</figcaption>
+<img alt="패널이 늘어난 대시보드 예시. 위쪽에 찾기 상자와 검산 표시가 있고 아래로 단서 한 줄, 숫자 카드 네 장, 선 그래프 두 개, 막대 순위, 도넛 차트, 히트맵이 이어진다" loading="lazy" src="assets/day2-lab/dashboard.png" style="width:100%; max-width:1100px; display:block; border:1px solid var(--line); border-radius:10px;"/>
+<figcaption style="margin-top:6px; font-size:13px; color:var(--muted);">오늘 만들 화면의 예시입니다. 요청할 때마다 패널이 하나씩 늘어납니다. 막대, 선의 점, 칸, 차트의 항목을 누르면 모든 패널이 그 조건으로 좁혀집니다.</figcaption>
 </figure>
 <section class="task" id="ready">
 <div class="task-head"><span class="task-num">SETUP</span><h2>준비, 설치하고 첫 화면 열기</h2><span class="time-badge">10분</span></div>
@@ -182,7 +182,7 @@
 </figure>
 <p class="body"><strong>파일</strong> 단추에서 <code class="inline">cs-tickets-정리본.xlsx</code>를 내려받아 열어 보세요. 「정리본」 시트에는 표준 표기와 원래 표기가 나란히 있고 「용어집」 시트에는 묶은 기준이 적혀 있습니다.</p>
 <div class="step-title"><span class="step-no">5</span>말로 패널 더하기</div>
-<p class="body">아래 셋 가운데 하나를 골라 요청합니다. 시간이 남으면 나머지도 해 봅니다.</p>
+<p class="body">아래 넷 가운데 하나를 골라 요청합니다. 시간이 남으면 나머지도 해 봅니다.</p>
 <div class="code-wrap prompt" data-code-kind="prompt">
 <div class="code-head"><span class="code-label">Claude 세션 입력, 더하기 1</span><button aria-label="Claude 세션 입력, 더하기 1 복사" class="ws-copy" data-copy-code="workshop-code-009" data-copy-label="Claude 세션 입력, 더하기 1 복사" type="button">복사</button></div>
 <pre id="workshop-code-009"><code>8월만 따로 본 문의 유형 순위 패널을 하나 더 넣어 줘</code></pre>
@@ -195,6 +195,11 @@
 <div class="code-head"><span class="code-label">Claude 세션 입력, 더하기 3</span><button aria-label="Claude 세션 입력, 더하기 3 복사" class="ws-copy" data-copy-code="workshop-code-011" data-copy-label="Claude 세션 입력, 더하기 3 복사" type="button">복사</button></div>
 <pre id="workshop-code-011"><code>다음 달 자료에 '늦게 옴'이라는 새 표기가 들어오면 어떻게 되는지 알려 주고 그 표기를 배송 지연으로 용어집에 더해 줘</code></pre>
 </div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 더하기 4</span><button aria-label="Claude 세션 입력, 더하기 4 복사" class="ws-copy" data-copy-code="workshop-code-049" data-copy-label="Claude 세션 입력, 더하기 4 복사" type="button">복사</button></div>
+<pre id="workshop-code-049"><code>문의 유형을 트리맵으로 보여 줘</code></pre>
+</div>
+<p class="body">더하기 4는 막대 대신 <strong>차트</strong>로 넣는 요청입니다. 넣은 뒤 <strong>정리 전</strong>과 <strong>정리 후</strong>를 번갈아 누르면 잘게 나뉘어 있던 칸이 여덟 칸으로 모입니다. 대시보드 오른쪽 위의 <strong>차트 47종</strong> 단추를 누르면 고를 수 있는 모양이 모두 나옵니다. 마음에 드는 모양 아래의 문장을 복사한 뒤 보고 싶은 내용을 덧붙여 요청하면 됩니다.</p>
 <div class="callout tip">
 <span class="co-title">요령, 애매한 표기는 근거를 보게 합니다</span>
     「지연 문의」처럼 어느 쪽인지 분명하지 않은 표기는 짐작으로 묶지 않습니다. "지연 문의가 배송 지연인지 비고 열로 확인해 줘"처럼 근거가 될 열을 알려 주면 Claude가 숫자로 확인한 뒤 정합니다.
@@ -461,25 +466,36 @@
 <section class="task" id="m6">
 <div class="task-head"><span class="task-num">MISSION 06</span><h2>플러그인으로 묶기, 사건을 마무리한다</h2><span class="time-badge">15분</span></div>
 <p class="task-goal">
-    대시보드를 파일 하나로 내보내고 내 Skill과 조사원과 용어집을 <strong>플러그인 하나</strong>로 묶어 가져갑니다.
+    보고에 넣을 차트를 한 장 더한 뒤 대시보드를 파일 하나로 내보내고 내 Skill과 조사원과 용어집을 <strong>플러그인 하나</strong>로 묶어 가져갑니다.
 </p>
-<div class="step-title"><span class="step-no">1</span>대시보드를 파일 하나로 내보내기</div>
-<p class="body">검산을 통과한 자료만 내보냅니다. 내보낸 파일은 인터넷 없이 열리고 받는 사람도 막대와 칸을 눌러 좁혀 볼 수 있습니다.</p>
+<div class="step-title"><span class="step-no">1</span>보고에 넣을 차트 한 장 더하기</div>
+<p class="body">내보내기 전에 사건을 한 장으로 보여 주는 차트를 고객 문의 대장에 넣습니다. M5에서 새 대화를 시작했으므로 어느 자료에 넣을지 자료 이름(<code class="inline">cs-tickets</code>)을 함께 말합니다. 10초쯤 뒤 대시보드의 접수대장 탭에 생키 다이어그램이 나타납니다. 왼쪽이 센터이고 오른쪽이 문의 유형입니다. 띠가 굵을수록 건수가 많습니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-050" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-050"><code>cs-tickets 자료에서 8월 문의가 어느 센터에서 어떤 문의 유형으로 들어왔는지 생키 다이어그램으로 보여 줘. 동부를 강조해 줘</code></pre>
+</div>
+<figure style="margin:14px 0 18px;">
+<img alt="생키 다이어그램 패널. 왼쪽의 센터 다섯 곳에서 오른쪽의 문의 유형 여덟 가지로 띠가 이어지고 동부에서 나가는 띠만 파란색이다" loading="lazy" src="assets/day2-lab/chart.png" style="width:100%; max-width:1100px; display:block; border:1px solid var(--line); border-radius:10px;"/>
+<figcaption style="margin-top:6px; font-size:13px; color:var(--muted);">8월 문의의 흐름. 강조한 동부에서 배송 지연으로 가는 띠가 가장 굵습니다.</figcaption>
+</figure>
+<p class="body">띠 위에 마우스를 올리면 건수가 표시됩니다. 카드 오른쪽 위의 <strong>PNG</strong> 단추를 누르면 그림 파일로 내려받아 보고서에 붙일 수 있습니다. 다른 모양이 더 잘 맞을 것 같으면 <strong>차트 47종</strong> 단추에서 골라 바꿔 달라고 요청하세요.</p>
+<div class="step-title"><span class="step-no">2</span>대시보드를 파일 하나로 내보내기</div>
+<p class="body">검산을 통과한 자료만 내보냅니다. 내보낸 파일은 인터넷 없이 열리고 받는 사람도 막대와 칸, 차트를 눌러 좁혀 볼 수 있습니다.</p>
 <div class="code-wrap prompt" data-code-kind="prompt">
 <div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-033" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
 <pre id="workshop-code-033"><code>대시보드를 한 파일로 내보내 줘</code></pre>
 </div>
 <p class="body">대시보드의 <strong>파일</strong> 단추에서 <code class="inline">dashboard-날짜.html</code> 파일을 내려받아 내 컴퓨터에서 열어 보세요. 탭과 패널, 단서가 그대로 들어 있습니다.</p>
-<div class="step-title"><span class="step-no">2</span>플러그인으로 묶기</div>
+<div class="step-title"><span class="step-no">3</span>플러그인으로 묶기</div>
 <p class="body">내 Skill, 내 조사원, 용어집, 대시보드 도구를 <strong>플러그인</strong> 하나로 묶습니다. 플러그인은 Skill과 조사원과 도구를 한꺼번에 설치하는 단위입니다.</p>
 <div class="code-wrap prompt" data-code-kind="prompt">
 <div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-034" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
 <pre id="workshop-code-034"><code>/excel-desk:pack my-desk my-dashboard</code></pre>
 </div>
 <p class="body">Claude가 알려 주는 목록에 <code class="inline">my-dashboard</code>와 내가 만든 조사원이 들어 있는지 확인하세요.</p>
-<div class="step-title"><span class="step-no">3</span>묶음 안을 들여다보기</div>
+<div class="step-title"><span class="step-no">4</span>묶음 안을 들여다보기</div>
 <p class="body">탐색기에서 <code class="inline">case-lab/out/my-desk/plugins/my-desk</code> 폴더를 펼쳐 봅니다. <code class="inline">skills</code>에는 Skill 문서가, <code class="inline">agents</code>에는 조사원이, <code class="inline">kit</code>에는 대시보드를 만드는 도구가 들어 있습니다. 오늘 사용한 excel-desk 플러그인도 같은 구조입니다.</p>
-<div class="step-title"><span class="step-no">4</span>내려받기</div>
+<div class="step-title"><span class="step-no">5</span>내려받기</div>
 <p class="body">대시보드의 <strong>파일</strong> 단추에서 <code class="inline">my-desk.zip</code>을 내려받습니다. 압축 파일 안의 <code class="inline">README.md</code>에 설치하는 방법이 적혀 있습니다.</p>
 <div class="callout warn">
 <span class="co-title">회사에서 사용할 때</span>
@@ -491,6 +507,7 @@
   </div>
 <div class="checkpoint">
 <div class="cp-title">CHECKPOINT</div>
+<label class="cp-item"><input data-cp="m6d" type="checkbox"/><span>생키 다이어그램에서 동부에서 배송 지연으로 가는 띠가 가장 굵은 것을 확인했다</span></label>
 <label class="cp-item"><input data-cp="m6a" type="checkbox"/><span>내보낸 대시보드를 내 컴퓨터에서 열어 눌러 봤다</span></label>
 <label class="cp-item"><input data-cp="m6b" type="checkbox"/><span>플러그인 목록에 내 Skill과 내 조사원이 들어 있다</span></label>
 <label class="cp-item"><input data-cp="m6c" type="checkbox"/><span>my-desk.zip을 내려받았다</span></label>
@@ -499,7 +516,7 @@
 <section class="task" id="more">
 <div class="task-head"><span class="task-num">BONUS</span><h2>시간이 남으면 더 해 보기</h2><span class="time-badge">선택</span></div>
 <p class="task-goal">
-    여섯 미션을 모두 마친 분을 위한 실습 네 가지입니다. 순서는 정해져 있지 않습니다. 마음에 드는 것 하나만 골라도 됩니다. 체크포인트와 위쪽 진행 표시에는 포함되지 않습니다.
+    여섯 미션을 모두 마친 분을 위한 실습 다섯 가지입니다. 순서는 정해져 있지 않습니다. 마음에 드는 것 하나만 골라도 됩니다. 체크포인트와 위쪽 진행 표시에는 포함되지 않습니다.
 </p>
 <table class="tbl">
 <tr><th>실습</th><th>해 보는 것</th></tr>
@@ -507,6 +524,7 @@
 <tr><td>2. 내 업무 엑셀과 같은 형식으로 시험하기</td><td>실제 자료 없이 열 이름만으로 내 업무에 맞는지 확인한다</td></tr>
 <tr><td>3. 다른 시트 잇기</td><td>같은 파일의 다른 시트를 올려 원인을 한 단계 더 확인한다</td></tr>
 <tr><td>4. 보고 마무리</td><td>받는 사람 입장에서 검토하게 한 뒤 메일 문안을 받는다</td></tr>
+<tr><td>5. 차트 47종에서 골라 넣기</td><td>일정과 분포를 그에 맞는 모양으로 본다</td></tr>
 </table>
 <div class="step-title"><span class="step-no">1</span>묶은 플러그인을 설치해서 실행하기</div>
 <p class="body"><code class="inline">/exit</code>로 Claude Code를 종료한 뒤 터미널에서 아래 다섯 줄을 차례로 실행합니다. 앞의 두 줄은 내 플러그인을 설치합니다. 뒤의 세 줄은 빈 폴더를 만들어 엑셀 하나와 권한 설정 파일을 복사한 뒤 그 폴더에서 Claude Code를 시작합니다. 권한 설정 파일을 복사하지 않으면 명령을 실행할 때마다 승인 창이 뜹니다. 새 폴더이므로 신뢰할지 다시 묻습니다. 아래 화살표 키로 Yes, I trust this folder를 고릅니다.</p>
@@ -569,6 +587,16 @@
 <span class="co-title">보내는 것은 사람이</span>
     Claude는 문안만 작성합니다. 숫자와 받는 사람을 확인하고 보내는 일은 사람이 합니다.
   </div>
+<div class="step-title"><span class="step-no">5</span>차트 47종에서 골라 넣기</div>
+<p class="body">같은 숫자도 모양에 따라 다르게 읽힙니다. 일정은 타임라인이, 값이 퍼진 모양은 박스 플롯이 잘 보여 줍니다. 아래 둘을 해 본 뒤 대시보드의 <strong>차트 47종</strong> 화면에서 다른 모양도 골라 보세요.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 일정</span><button aria-label="Claude 세션 입력, 일정 복사" class="ws-copy" data-copy-code="workshop-code-051" data-copy-label="Claude 세션 입력, 일정 복사" type="button">복사</button></div>
+<pre id="workshop-code-051"><code>data/expansion-schedule.xlsx를 올리고 동부 센터 작업의 계획 일정을 타임라인으로 보여 줘</code></pre>
+</div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 분포</span><button aria-label="Claude 세션 입력, 분포 복사" class="ws-copy" data-copy-code="workshop-code-052" data-copy-label="Claude 세션 입력, 분포 복사" type="button">복사</button></div>
+<pre id="workshop-code-052"><code>cs-tickets 자료에서 8월 문의의 처리 시간이 센터마다 어떻게 퍼져 있는지 박스 플롯으로 보여 줘</code></pre>
+</div>
 </section>
 <section class="task" id="help">
 <div class="task-head"><span class="task-num">HELP</span><h2>막히면</h2><span class="time-badge">참고</span></div>
@@ -597,6 +625,7 @@
 <tr><td><code class="inline">/my-dashboard</code>를 찾지 못한다고 한다</td><td>Claude Code를 종료했다가 <code class="inline">~/case-lab</code> 폴더에서 다시 시작한다</td></tr>
 <tr><td>내 Skill이나 조사원을 저장하지 못했다고 한다</td><td>저장할 때 뜨는 승인 창에서 Yes를 선택한 뒤 다시 요청한다</td></tr>
 <tr><td>패널이 화면에 나타나지 않는다</td><td>대시보드 탭을 새로 고친다. 탭이 여러 개면 위쪽에서 자료 탭을 바꿔 본다</td></tr>
+<tr><td>차트 자리에 불러오는 중이라는 안내만 보인다</td><td>대시보드 탭을 새로 고친다. 그래도 같으면 Claude에게 대시보드 화면을 켜 달라고 요청한다</td></tr>
 <tr><td>내려받은 엑셀이 보호된 보기로 열린다</td><td>위쪽 노란 띠의 편집 사용을 누른다</td></tr>
 <tr><td>자료를 받을 때 <code class="inline">already exists</code>가 표시된다</td><td>자료를 이미 내려받았다는 뜻이다. 준비 1번의 둘째 줄부터 실행한다</td></tr>
 <tr><td>준비 1번에서 <code class="inline">[중단]</code>이 표시된다</td><td>화면을 그대로 두고 진행자를 부른다</td></tr>
@@ -613,6 +642,7 @@
 <tr><td>숫자와 설명이 맞는지 확인했다</td><td>검산 기준, 검산 담당 subagent</td></tr>
 <tr><td>조사에 든 비용을 확인하고 두 방법을 비교했다</td><td>/cost</td></tr>
 <tr><td>조사 순서를 저장해 다른 엑셀에 한 줄로 실행했다</td><td>내 Skill</td></tr>
+<tr><td>보고에 넣을 차트를 골라 한 장 더했다</td><td>플러그인에 담긴 Skill</td></tr>
 <tr><td>Skill과 조사원과 도구를 묶어 내려받았다</td><td>내 플러그인</td></tr>
 </table>
 <details style="margin:18px 0;">
@@ -641,7 +671,7 @@
 </div>
 <footer>
 <div class="who">Claude Code Deep Dive Workshop, Capstone 8</div>
-<div>기준: Claude Code 2.1.x, excel-desk 0.1.0, 2026.12. 샘플 엑셀과 예시 화면의 숫자는 모두 실습용으로 지어낸 자료에서 나온 값입니다.</div>
+<div>기준: Claude Code 2.1.x, excel-desk 0.2.0, 2026.12. 차트 47종은 ztd-charts 0.13.1(MIT)로 그립니다. 샘플 엑셀과 예시 화면의 숫자는 모두 실습용으로 지어낸 자료에서 나온 값입니다.</div>
 </footer>
 
 </div>
