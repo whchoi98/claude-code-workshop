@@ -10,6 +10,8 @@
   python3 desk.py pivot <자료> --rows 열 [--cols 열] [--measure 계산] [--where 조건]   숫자를 표로 본다
   python3 desk.py rows <자료> [--where 조건] [--cols 열,열]   줄을 그대로 본다(700줄까지)
   python3 desk.py panel <자료> <패널 이름> --type bar ...   대시보드에 패널을 넣거나 고친다
+  python3 desk.py chart <자료> <패널 이름> --type sankey ...   차트 47종 가운데 하나를 패널로 넣거나 고친다
+  python3 desk.py charts [종류]                차트 47종의 목록을 보거나 한 종류를 자세히 본다
   python3 desk.py panel-rm <자료> <패널 이름>  패널을 뺀다
   python3 desk.py pin "찾은 것 한 줄"          단서를 화면 위에 고정한다
   python3 desk.py cost "미션 이름" 0.42        조사 비용(달러)을 적는다
@@ -29,6 +31,7 @@ import datetime
 import glob
 import io
 import json
+import math
 import os
 import re
 import shutil
@@ -45,6 +48,8 @@ OUT = "out"
 UNMAPPED = u"미분류"
 DERIVED = (u"월별", u"주별", u"일별")
 TYPES = ("number", "bar", "line", "heat")
+CHART_LIB = "ztd-charts.js"
+GALLERY = "charts.html"
 DATE_RE = re.compile(r"^\s*(\d{4})\s*[-./년]\s*(\d{1,2})\s*[-./월]\s*(\d{1,2})\s*일?\s*$")
 OPS = ("!=", ">=", "<=", "=")
 
@@ -629,18 +634,27 @@ def passes(data, where):
     return lambda row: all(test(row) for test in tests)
 
 
+def tenth(value):
+    """10을 곱한 값을 소수 첫째 자리로 반올림한다. 화면(engine.html)의 Math.round 와 같게 5는 올린다."""
+    return math.floor(value + 0.5) / 10.0
+
+
 def measure_of(data, measure, rows):
+    """화면의 agg 와 같은 순서로 계산해 도구가 말한 숫자와 화면의 숫자가 끝자리까지 같게 한다."""
     if measure["kind"] == "count":
         return len(rows)
     get = getter(data, measure["col"])
     if measure["kind"] == "rate":
         if not rows:
             return None
-        return round(100.0 * sum(1 for row in rows if str(get(row)) == measure["value"]) / len(rows), 1)
+        return tenth(1000.0 * sum(1 for row in rows if str(get(row)) == measure["value"]) / len(rows))
     values = [get(row) for row in rows if is_number(get(row))]
+    total = 0
+    for value in values:
+        total += value
     if measure["kind"] == "sum":
-        return round(sum(values), 1)
-    return round(sum(values) / float(len(values)), 1) if values else None
+        return tenth(total * 10)
+    return tenth(10 * total / len(values)) if values else None
 
 
 def cmd_pivot(args):
@@ -713,7 +727,8 @@ def panel_path(dataset, panel_id):
 def put_panel(data, panel_id, spec):
     kind = spec.get("type")
     if kind not in TYPES:
-        raise Stop(u"패널 종류 「%s」 을 알 수 없습니다. number(숫자 카드), bar(막대), line(선), heat(히트맵) 가운데 하나를 쓰세요." % kind)
+        raise Stop(u"패널 종류 「%s」 을 알 수 없습니다. number(숫자 카드), bar(막대), line(선), heat(히트맵) 가운데 하나를 쓰세요. "
+                   u"그 밖의 차트 47종은 python3 desk.py chart 로 넣습니다." % kind)
     need = {"number": [], "bar": ["group"], "line": ["x"], "heat": ["rows", "cols"]}[kind]
     for field in need:
         if not spec.get(field):
@@ -770,6 +785,569 @@ def all_panels():
             panels.append(panel)
     panels.sort(key=lambda panel: panel.get("made", ""))
     return panels
+
+
+# ---------------------------------------------------------------- 차트(ztd-charts 47종)
+
+BLANK = u"(빈 칸)"
+OTHER = u"기타"
+MELT_LABEL, MELT_VALUE = u"항목", u"값"
+RAW_LIMIT = 5000
+ORDERED_LIMIT = 400
+CHART_TOP = 12
+# 이름과 값 한 쌍을 받는 종류. 묶는 열 없이 계산만 여러 개 주면 계산마다 한 줄로 만든다.
+LABEL_VALUE = ("pie", "donut", "funnel", "waffle", "pareto", "radialBar", "lollipop", "segmented", "waterfall")
+# 두 기준이 만나는 칸을 모두 채워야 하는 종류. 줄이 없는 칸은 건수와 합계를 0으로 둔다.
+GRID = ("line", "area", "stream", "bar", "skyline", "horizon", "heatmap", "bump", "slope", "radar", "cohort", "barRace",
+        "sparkTable", "marimekko")
+# 줄을 그대로 받는 종류.
+RAW_FIRST = ("beeswarm", "ridgeline", "box", "histogram", "candlestick", "timeline")
+# 한 줄 전체를 쓰는 편이 읽기 좋은 종류.
+WIDE_PANELS = ("sankey", "calendar", "timeline", "horizon", "cohort", "sparkTable", "candlestick", "network", "tree",
+               "parallel", "heatmap", "stream", "skyline", "barRace", "bump")
+RAW_HINT = {
+    "beeswarm": u"첫 숫자 열=value, 첫 글자 열=group",
+    "ridgeline": u"첫 글자 열=group, 첫 숫자 열=value",
+    "box": u"첫 글자 열=group, 첫 숫자 열=value",
+    "histogram": u"첫 숫자 열=value, 글자 열이 있으면 group",
+    "candlestick": u"날짜 열=x, 숫자 열 넷이 차례로 open, high, low, close, 다섯째 숫자 열=volume",
+    "timeline": u"적은 순서대로 label, start, end, status",
+}
+_CATALOG = []
+
+
+def catalog():
+    if not _CATALOG:
+        book = read_json(os.path.join(HERE, "charts.json"))
+        if not book or not book.get("charts"):
+            raise Stop(u"차트 목록(charts.json)을 찾지 못했습니다. excel-desk 플러그인을 다시 설치하세요.")
+        _CATALOG.append(book)
+    return _CATALOG[0]
+
+
+def chart_def(kind):
+    """종류 이름으로 차트 정의를 찾는다. 다른 이름(violin, 생키 …)과 한국어 이름도 받는다."""
+    book = catalog()
+    wanted = (kind or u"").strip()
+    names = {}
+    for one in book["charts"]:
+        names[one["type"].lower()] = one
+        names[one["name"]] = one
+    for alias, target in book["aliases"].items():
+        names.setdefault(alias.lower(), names[target.lower()])
+    firsts = {}
+    for one in book["charts"]:
+        firsts.setdefault(one["name"].split(u" ")[0], []).append(one)
+    for word, found in firsts.items():
+        if len(found) == 1:
+            names.setdefault(word, found[0])
+    if wanted in names:
+        return names[wanted]
+    if wanted.lower() in names:
+        return names[wanted.lower()]
+    import difflib
+
+    close = difflib.get_close_matches(wanted.lower(), [one["type"].lower() for one in book["charts"]], n=3, cutoff=0.5)
+    hint = u" 비슷한 이름: %s." % u", ".join(names[name]["type"] for name in close) if close else u""
+    raise Stop(u"차트 종류 「%s」 을 알 수 없습니다.%s 전체 목록은 python3 desk.py charts 로 봅니다." % (kind, hint))
+
+
+def field_name(name):
+    """표의 필드 이름. 점은 차트가 경로로 읽으므로 밑줄로 바꾼다."""
+    return str(name).replace(".", "_")
+
+
+def key_text(value):
+    if value is None:
+        return BLANK
+    if isinstance(value, float) and value == int(value):
+        return str(int(value))
+    return str(value)
+
+
+def split_names(text):
+    return [part.strip() for part in (text or u"").split(",") if part.strip()]
+
+
+def column_kind_of(data, name):
+    if name in DERIVED:
+        return "date"
+    for column in data["columns"]:
+        if column["name"] == name:
+            return column["kind"]
+    return "text"
+
+
+def key_plan(data, col, rows, measure, top):
+    """한 열의 값을 어떤 순서로 놓고 어느 값을 「기타」로 묶을지 정한다. 날짜와 숫자는 작은 값부터, 글자는 계산이 큰 값부터 놓는다."""
+    get = getter(data, col)
+    buckets = {}
+    for row in rows:
+        buckets.setdefault(key_text(get(row)), []).append(row)
+    kind = column_kind_of(data, col)
+    if kind in ("date", "number"):
+        def order(key):
+            if key == BLANK:
+                return (1, 0.0, key)
+            try:
+                return (0, float(key) if kind == "number" else 0.0, key)
+            except ValueError:
+                return (0, 0.0, key)
+
+        keys = sorted(buckets, key=order)
+        if len(keys) > ORDERED_LIMIT:
+            raise Stop(u"「%s」 열은 값이 %d가지라서 차트 하나에 담기 어렵습니다. 날짜는 월별이나 주별로 묶거나 --where 로 기간을 좁히세요."
+                       % (col, len(keys)))
+        return keys, {}
+    score = {}
+    for key, part in buckets.items():
+        value = measure_of(data, measure, part)
+        score[key] = -1e18 if value is None else value
+    keys = sorted(buckets, key=lambda key: (-score[key], key))
+    lump = {}
+    if top and len(keys) > top:
+        for key in keys[top:]:
+            lump[key] = OTHER
+        keys = keys[:top] + ([] if OTHER in keys[:top] else [OTHER])
+    return keys, lump
+
+
+def chart_table(data, panel):
+    """차트에 넘길 표(줄마다 필드 이름과 값)를 만든다. 화면(engine.html)의 chartTable 과 같은 규칙이다."""
+    keep = passes(data, panel["where"])
+    rows = [row for row in data["rows"] if keep(row)]
+    info = {"rows": len(rows), "lumped": {}, "sampled": 0}
+    consts = panel.get("consts") or {}
+    if panel.get("raw"):
+        gets = [getter(data, name) for name in panel["raw"]]
+        fields = [field_name(name) for name in panel["raw"]]
+        step = max(1, -(-len(rows) // RAW_LIMIT))
+        picked = rows[::step]
+        if step > 1:
+            info["sampled"] = len(picked)
+        table = []
+        for row in picked:
+            item = dict(zip(fields, [get(row) for get in gets]))
+            item.update(consts)
+            table.append(item)
+        return table, info
+    measures, fields, groups = panel["measures"], panel["mfields"], panel["rows"]
+    if not groups:
+        values = [measure_of(data, measure, rows) for measure in measures]
+        if panel["chart"] in LABEL_VALUE:
+            return [{MELT_LABEL: measure["label"], MELT_VALUE: value} for measure, value in zip(measures, values)], info
+        item = dict(zip(fields, values))
+        item.update(consts)
+        return [item], info
+    plans = [key_plan(data, col, rows, measures[0], panel.get("top")) for col in groups]
+    for col, (_keys, lump) in zip(groups, plans):
+        if lump:
+            info["lumped"][col] = len(lump)
+    gets = [getter(data, col) for col in groups]
+    cells = {}
+    for row in rows:
+        key = tuple(plan[1].get(key_text(get(row)), key_text(get(row))) for get, plan in zip(gets, plans))
+        cells.setdefault(key, []).append(row)
+    combos = [()]
+    for keys, _lump in plans:
+        combos = [combo + (key,) for combo in combos for key in keys]
+    fill = panel["chart"] in GRID
+    names = [field_name(col) for col in groups]
+    if panel.get("wide"):
+        table = []
+        for first in plans[0][0]:
+            item = {names[0]: first}
+            for second in plans[1][0]:
+                part = cells.get((first, second), [])
+                item[field_name(second)] = measure_of(data, measures[0], part) if part or fill else None
+            item.update(consts)
+            table.append(item)
+        return table, info
+    table = []
+    for combo in combos:
+        part = cells.get(combo, [])
+        if not part and not fill:
+            continue
+        item = dict(zip(names, combo))
+        for name, measure in zip(fields, measures):
+            item[name] = measure_of(data, measure, part)
+        item.update(consts)
+        table.append(item)
+    return table, info
+
+
+def table_fields(table):
+    fields = []
+    for item in table[:200]:
+        for name in item:
+            if name not in fields:
+                fields.append(name)
+    return fields
+
+
+def default_encoding(kind, groups, values, raw=None, wide_keys=None):
+    """--set 을 쓰지 않았을 때의 연결. groups 는 묶은 열, values 는 계산과 상수 필드, raw 는 [(열, 종류)]."""
+    g = list(groups) + [None] * 3
+    m = list(values) + [None] * 5
+    options = {}
+    if raw is not None:
+        order = [name for name, _kind in raw] + [None] * 5
+        numbers = [name for name, column in raw if column == "number"] + [None] * 6
+        texts = [name for name, column in raw if column != "number"] + [None] * 4
+        table = {
+            "scatter": {"x": numbers[0], "y": numbers[1], "series": texts[0]},
+            "bubble": {"x": numbers[0], "y": numbers[1], "size": numbers[2], "label": texts[0]},
+            "beeswarm": {"value": numbers[0], "group": texts[0], "label": texts[1]},
+            "ridgeline": {"group": texts[0], "value": numbers[0]},
+            "box": {"group": texts[0], "value": numbers[0]},
+            "histogram": {"value": numbers[0], "group": texts[0]},
+            "candlestick": {"x": texts[0], "open": numbers[0], "high": numbers[1], "low": numbers[2], "close": numbers[3],
+                            "volume": numbers[4]},
+            "timeline": {"label": order[0], "start": order[1], "end": order[2], "status": order[3]},
+            "parallel": {"label": texts[0]},
+            "symbolMap": {"lon": numbers[0], "lat": numbers[1], "size": numbers[2], "label": texts[0]},
+            "tree": {"group": texts[0], "label": texts[1], "value": numbers[0]},
+            "sankey": {"dimensions": [name for name in texts if name]},
+            "sparkline": {"x": texts[0], "y": numbers[0]},
+            "calendar": {"date": texts[0], "value": numbers[0]},
+        }
+        encoding = table.get(kind, {})
+        if kind == "parallel":
+            options["dimensions"] = [name for name in numbers if name]
+        return dict((channel, name) for channel, name in encoding.items() if name), options
+    many = [name for name in values if name]
+    if kind in LABEL_VALUE:
+        encoding = {"label": g[0] or MELT_LABEL, "value": m[0] if g[0] else MELT_VALUE}
+    elif kind in ("treemap", "sunburst", "tree"):
+        encoding = {"group": g[0], "label": g[1], "value": m[0]} if g[1] else {"label": g[0], "value": m[0]}
+    elif kind == "marimekko":
+        encoding = {"x": g[0], "series": g[1], "value": m[0]}
+    elif kind == "heatmap":
+        encoding = {"y": g[0], "x": g[1], "value": m[0]}
+    elif kind == "radar":
+        encoding = {"axis": g[0], "series": g[1], "value": m[0] if g[1] or len(many) < 2 else many}
+    elif kind == "bubble":
+        encoding = {"label": g[0], "x": m[0], "y": m[1], "size": m[2]}
+    elif kind == "scatter":
+        encoding = {"label": g[0], "x": m[0], "y": m[1], "series": g[1]}
+    elif kind in ("line", "area", "stream", "bar", "skyline", "horizon"):
+        encoding = {"x": g[0], "y": m[0] if g[1] or len(many) < 2 else many, "series": g[1]}
+    elif kind == "gauge":
+        encoding = {"value": m[0], "target": m[1]}
+    elif kind == "bullet":
+        encoding = {"label": g[0], "value": m[0], "target": m[1]}
+    elif kind == "sparkline":
+        encoding = {"x": g[0], "y": m[0]}
+    elif kind == "slope":
+        encoding = {"x": g[0], "label": g[1], "value": m[0]}
+    elif kind == "dumbbell":
+        if wide_keys:
+            encoding = {"label": g[0], "start": wide_keys[0], "end": wide_keys[-1]}
+            options["labels"] = [wide_keys[0], wide_keys[-1]]
+        else:
+            encoding = {"label": g[0], "start": m[0], "end": m[1]}
+    elif kind == "sankey":
+        encoding = {"dimensions": list(groups), "value": m[0]} if g[2] else {"source": g[0], "target": g[1], "value": m[0]}
+    elif kind in ("chord", "network", "flowMap"):
+        encoding = {"source": g[0], "target": g[1], "value": m[0]}
+    elif kind == "calendar":
+        encoding = {"date": g[0], "value": m[0]}
+    elif kind == "bump":
+        encoding = {"x": g[0], "series": g[1], "value": m[0]}
+    elif kind == "parallel":
+        encoding = {"label": g[0]}
+        options["dimensions"] = many
+    elif kind in ("tileMap", "choropleth"):
+        encoding = {"region": g[0], "value": m[0]}
+    elif kind == "symbolMap":
+        encoding = {"region": g[0], "size": m[0]}
+    elif kind == "barRace":
+        encoding = {"frame": g[0], "label": g[1], "value": m[0]}
+    elif kind == "sparkTable":
+        encoding = {"x": g[0], "label": g[1], "value": m[0], "target": m[1]}
+    elif kind == "cohort":
+        encoding = {"cohort": g[0], "period": g[1], "value": m[0], "size": m[1]}
+    elif kind in ("beeswarm", "ridgeline", "box"):
+        encoding = {"group": g[0], "value": m[0]}
+    elif kind == "histogram":
+        encoding = {"value": m[0]}
+    else:
+        encoding = {}
+    return dict((channel, name) for channel, name in encoding.items() if name), options
+
+
+def parse_option(one, name, text):
+    """--opt 이름=값 의 값을 그 옵션의 종류에 맞게 읽는다."""
+    known = dict((option["name"], option) for option in catalog()["common"])
+    known.update((option["name"], option) for option in one["options"])
+    if name not in known:
+        import difflib
+
+        close = difflib.get_close_matches(name, list(known), n=3, cutoff=0.5)
+        raise Stop(u"%s 차트에는 「%s」 옵션이 없습니다.%s 쓸 수 있는 옵션은 python3 desk.py charts %s 로 봅니다."
+                   % (one["type"], name, u" 비슷한 이름: %s." % u", ".join(close) if close else u"", one["type"]))
+    kind = known[name]["type"]
+    if kind == "string":
+        return text
+    try:
+        value = json.loads(text)
+    except ValueError:
+        value = None
+    if kind == "number":
+        if not is_number(value):
+            raise Stop(u"「%s」 옵션에는 숫자를 적습니다. 받은 값: %s" % (name, text))
+        return value
+    if kind == "boolean":
+        if not isinstance(value, bool):
+            raise Stop(u"「%s」 옵션에는 true 나 false 를 적습니다. 받은 값: %s" % (name, text))
+        return value
+    if kind == "enum":
+        choices = known[name].get("enum") or []
+        if choices and text not in choices:
+            raise Stop(u"「%s」 옵션에는 %s 가운데 하나를 적습니다. 받은 값: %s" % (name, u", ".join(choices), text))
+        return text
+    if value is not None and not (kind == "highlight" and isinstance(value, bool)):
+        return value
+    if kind == "array":
+        return split_names(text)
+    return text
+
+
+def check_encoding(one, encoding, table):
+    channels = dict((channel["name"], channel) for channel in one["encoding"])
+    fields = table_fields(table)
+    for channel, picked in encoding.items():
+        if channel not in channels:
+            raise Stop(u"%s 차트에는 「%s」 자리가 없습니다. 있는 자리: %s" % (one["type"], channel, u", ".join(channels)))
+        for name in picked if isinstance(picked, list) else [picked]:
+            if name not in fields:
+                raise Stop(u"「%s」 자리에 연결한 「%s」 필드가 표에 없습니다. 표에 있는 필드: %s" % (channel, name, u", ".join(fields)))
+            if channels[channel]["type"] == "number":
+                seen = [item.get(name) for item in table if item.get(name) is not None]
+                if seen and not is_number(seen[0]):
+                    raise Stop(u"「%s」 필드는 숫자가 아니라서 %s 자리에 쓸 수 없습니다. 숫자 필드를 연결하세요." % (name, channel))
+    missing = [name for name, channel in channels.items() if channel["required"] and name not in encoding]
+    if one["type"] == "sankey" and not ("dimensions" in encoding or ("source" in encoding and "target" in encoding)):
+        missing = ["source", "target"]
+    if missing:
+        raise Stop(u"%s 차트의 %s 자리가 비어 있습니다. %s 표에 있는 필드: %s"
+                   % (one["type"], u", ".join(missing), chart_hint(one["type"]), u", ".join(fields)))
+
+
+def chart_hint(kind):
+    """그 종류에 무엇을 주면 되는지 한 줄로."""
+    if kind in RAW_HINT:
+        return u"기본 연결(--raw \"열,열\" 로 줄을 그대로 줄 때): %s. 다르게 연결하려면 --set 자리=필드 를 씁니다." % RAW_HINT[kind]
+    encoding, options = default_encoding(kind, [u"--rows 의 열", u"--cols 의 열"], [u"첫째 계산", u"둘째 계산", u"셋째 계산"])
+    if not encoding:
+        return u"--set 자리=필드 로 연결합니다."
+    text = u"기본 연결: %s." % u", ".join(u"%s=%s" % (channel, name) for channel, name in encoding.items())
+    if "dimensions" in options:
+        text += u" 계산을 여러 개 주면 계산마다 축이 하나씩 생깁니다."
+    if kind in LABEL_VALUE:
+        text += u" --rows 없이 계산만 여러 개 주면 계산마다 한 줄이 됩니다."
+    if kind == "sankey":
+        text += u" --rows 에 열을 세 개 적으면 세 단계로 이어집니다."
+    if kind == "dumbbell":
+        text += u" --cols 를 주면 그 열의 첫 값과 끝 값을 잇습니다."
+    return text
+
+
+def put_chart(data, panel_id, spec):
+    one = chart_def(spec.get("type"))
+    kind = one["type"]
+    if not spec.get("title"):
+        raise Stop(u"차트 패널에는 --title 이 필요합니다.")
+    groups = split_names(spec.get("rows")) + split_names(spec.get("cols"))
+    raw = split_names(spec.get("raw"))
+    texts = spec.get("measure") or []
+    if raw and (groups or texts):
+        raise Stop(u"--raw 는 줄을 그대로 쓰는 방법이라 --rows, --cols, --measure 와 함께 쓰지 않습니다.")
+    if len(groups) > 3:
+        raise Stop(u"묶는 열은 세 개까지 쓸 수 있습니다. 받은 열: %s" % u", ".join(groups))
+    if len(set(groups)) < len(groups) or len(set(raw)) < len(raw):
+        raise Stop(u"같은 열을 두 번 적었습니다.")
+    for name in groups + raw:
+        getter(data, name)
+    measures = [parse_measure(data, text) for text in texts] if not raw else []
+    if not raw and not measures:
+        measures = [parse_measure(data, "count")]
+    taken = [field_name(name) for name in groups]
+    fields = []
+    for measure in measures:
+        name = field_name(measure["label"])
+        if name in taken or name in fields:
+            name += u"(계산)"
+        if name in fields:
+            raise Stop(u"같은 계산을 두 번 적었습니다: %s" % measure["label"])
+        fields.append(name)
+    consts = {}
+    for item in spec.get("const") or []:
+        name, sep, text = item.partition("=")
+        try:
+            consts[field_name(name.strip())] = float(text) if "." in text else int(text)
+        except ValueError:
+            sep = u""
+        if not sep or not name.strip():
+            raise Stop(u"--const 는 이름=숫자 모양으로 적습니다. 예: --const 목표=10. 받은 값: %s" % item)
+    wide = bool(spec.get("wide")) or (kind == "dumbbell" and len(groups) == 2 and len(measures) == 1)
+    if wide and len(groups) != 2:
+        raise Stop(u"--wide 는 묶는 열이 두 개일 때 씁니다. 둘째 열의 값이 필드가 됩니다.")
+    top = spec.get("top")
+    if top is not None and top < 1:
+        raise Stop(u"--top 은 1 이상이어야 합니다.")
+    old = read_json(panel_path(data["name"], panel_id), {})
+    panel = {
+        "id": panel_id, "dataset": data["name"], "type": "chart", "chart": kind, "name": one["name"], "title": spec["title"],
+        "rows": groups, "raw": raw, "measures": measures, "mfields": fields, "consts": consts, "wide": wide,
+        "top": top if top is not None else (None if raw else CHART_TOP), "where": parse_where(data, spec.get("where")),
+        "note": spec.get("note"), "by": spec.get("by"), "size": spec.get("size") or ("l" if kind in WIDE_PANELS else "m"),
+        "made": old.get("made") or datetime.datetime.now().isoformat(), "changed": now(),
+        "args": dict((key, spec.get(key)) for key in ("type", "title", "rows", "cols", "raw", "measure", "where", "top", "wide",
+                                                      "set", "opt", "const", "highlight", "note", "by", "size")),
+    }
+    table, info = chart_table(data, panel)
+    if not table:
+        raise Stop(u"조건에 맞는 줄이 없어 차트를 그릴 수 없습니다. --where 를 확인하세요.")
+    if raw:
+        encoding, options = default_encoding(kind, [], [], raw=[(field_name(name), column_kind_of(data, name)) for name in raw])
+    else:
+        wide_keys = [name for name in table_fields(table) if name != field_name(groups[0]) and name not in consts] if wide else None
+        encoding, options = default_encoding(kind, [field_name(name) for name in groups], fields + sorted(consts),
+                                             wide_keys=wide_keys)
+    for item in spec.get("set") or []:
+        channel, sep, text = item.partition("=")
+        if not sep or not text.strip():
+            raise Stop(u"--set 은 자리=필드 모양으로 적습니다. 예: --set label=\"담당 센터\". 받은 값: %s" % item)
+        multi = [channel_def for channel_def in one["encoding"] if channel_def["name"] == channel.strip() and channel_def["multi"]]
+        names = [field_name(name) for name in split_names(text)]
+        encoding[channel.strip()] = names if multi and len(names) > 1 else field_name(text.strip())
+    for item in spec.get("opt") or []:
+        name, sep, text = item.partition("=")
+        if not sep:
+            raise Stop(u"--opt 는 이름=값 모양으로 적습니다. 예: --opt unit=건. 받은 값: %s" % item)
+        options[name.strip()] = parse_option(one, name.strip(), text.strip())
+    if spec.get("highlight"):
+        options["highlight"] = parse_option(one, "highlight", spec["highlight"].strip())
+    if measures and measures[0]["kind"] == "rate" and kind != "radialBar" and "unit" not in options and "format" not in options:
+        options["unit"] = "%"
+    check_encoding(one, encoding, table)
+    if raw:
+        desc = u"원본 줄의 %s" % u", ".join(raw)
+    elif groups:
+        desc = u"%s별 %s" % (u", ".join(groups), u", ".join(measure["label"] for measure in measures))
+    else:
+        desc = u", ".join(measure["label"] for measure in measures)
+    if spec.get("where"):
+        desc += u", 조건 %s" % u", ".join(spec["where"])
+    panel.update({"encoding": encoding, "options": options, "desc": desc})
+    write_json(panel_path(data["name"], panel_id), panel)
+    return panel, table, info
+
+
+def spread_summary(panel, table):
+    """줄을 그대로 넘긴 분포 차트는 줄 대신 묶음마다 건수, 가장 작은 값, 중앙값, 가장 큰 값, 평균을 보여 준다."""
+    value, group = panel["encoding"].get("value"), panel["encoding"].get("group")
+    if not panel["raw"] or not isinstance(value, str):
+        return []
+    buckets = {}
+    for item in table:
+        if is_number(item.get(value)):
+            buckets.setdefault(key_text(item.get(group)) if group else u"전체", []).append(item[value])
+    if not buckets:
+        return []
+
+    def middle(numbers):
+        ordered = sorted(numbers)
+        half = len(ordered) // 2
+        return ordered[half] if len(ordered) % 2 else (ordered[half - 1] + ordered[half]) / 2.0
+
+    lines = [u"| %s | 건수 | 가장 작은 값 | 중앙값 | 가장 큰 값 | 평균 |" % (group or u"묶음"), u"|---|---:|---:|---:|---:|---:|"]
+    for key in sorted(buckets, key=lambda name: (-middle(buckets[name]), name)):
+        numbers = buckets[key]
+        lines.append(u"| %s | %s | %s | %s | %s | %s |" % (key, num(len(numbers)), num(min(numbers)), num(tenth(10 * middle(numbers))),
+                                                    num(max(numbers)), num(tenth(10 * sum(numbers) / len(numbers)))))
+    return lines
+
+
+def cmd_chart(args):
+    data = load_dataset(args.name)
+    panel_id = safe_name(args.id)
+    spec = dict((key, getattr(args, key)) for key in ("type", "title", "rows", "cols", "raw", "measure", "where", "top", "wide",
+                                                      "set", "opt", "const", "highlight", "note", "by", "size"))
+    existed = os.path.isfile(panel_path(data["name"], panel_id))
+    panel, table, info = put_chart(data, panel_id, spec)
+    say(u"[완료] 「%s」 차트 패널을 %s: %s (%s %s)" % (panel_id, u"고쳤습니다" if existed else u"넣었습니다", panel["title"],
+                                                panel["chart"], panel["name"]))
+    say(u"  연결: %s" % u", ".join(u"%s=%s" % (channel, u"+".join(name) if isinstance(name, list) else name)
+                                  for channel, name in panel["encoding"].items()))
+    say(u"  표 %s줄 (조건에 맞는 %s줄에서 %s)" % (num(len(table)), num(info["rows"]), u"그대로 가져옴" if panel["raw"] else u"계산"))
+    for col, count in info["lumped"].items():
+        say(u"  「%s」 열은 위 %d가지만 두고 나머지 %d가지를 「%s」로 묶었습니다. --top 으로 바꿀 수 있습니다." % (col, panel["top"], count, OTHER))
+    if info["sampled"]:
+        say(u"  줄이 많아 고르게 뽑은 %s줄만 그립니다." % num(info["sampled"]))
+    fields = table_fields(table)
+    summary = spread_summary(panel, table)
+    if summary:
+        for line in summary:
+            say(line)
+    else:
+        say(u"| %s |" % u" | ".join(fields))
+        say(u"|%s" % (u"---|" * len(fields)))
+        for item in table[:12]:
+            say(u"| %s |" % u" | ".join(u"-" if item.get(name) is None else num(item[name]) if is_number(item[name]) else str(item[name])
+                                        for name in fields))
+        if len(table) > 12:
+            say(u"(%s줄 가운데 12줄만 보였습니다)" % num(len(table)))
+    if panel["chart"] in ("pie", "donut", "waffle", "segmented") and len(table) > 6:
+        say(u"[안내] %s는 항목이 여섯 개를 넘으면 읽기 어렵습니다. --top 으로 줄이거나 bar, lollipop, treemap 을 쓰세요." % panel["name"])
+    publish()
+    return 0
+
+
+def cmd_charts(args):
+    book = catalog()
+    groups = dict((group["id"], group["name"]) for group in book["groups"])
+    levels = dict((level["id"], level["name"]) for level in book["levels"])
+    if not args.kind:
+        say(u"차트 %d종 (%s %s). 왼쪽 이름을 chart 명령의 --type 에 씁니다. 한 종류를 자세히 보려면 python3 desk.py charts <종류>"
+            % (len(book["charts"]), book["library"], book["version"]))
+        for group in book["groups"]:
+            say(u"[%s]" % group["name"])
+            for one in book["charts"]:
+                if one["group"] == group["id"]:
+                    need = u", ".join(channel["name"] for channel in one["encoding"] if channel["required"])
+                    say(u"  %-12s %s: %s%s" % (one["type"], one["name"], one["summary"], u" (꼭 필요한 자리: %s)" % need if need else u""))
+        say(u"화면에서 모양을 보려면 대시보드 오른쪽 위의 「차트 47종」 단추를 누릅니다.")
+        return 0
+    one = chart_def(args.kind)
+    say(u"%s  %s  [%s, %s]" % (one["type"], one["name"], groups.get(one["group"], one["group"]), levels.get(one["level"], one["level"])))
+    say(u"  %s" % one["summary"])
+    say(u"  쓸 때: %s" % one["useWhen"])
+    say(u"  피할 때: %s" % one["avoidWhen"])
+    say(u"자리 (--set 자리=필드)")
+    for channel in one["encoding"]:
+        say(u"  %-11s %s%s%s" % (channel["name"], u"꼭 필요. " if channel["required"] else u"", u"여러 개 가능. " if channel["multi"] else u"",
+                               channel["description"]))
+    say(chart_hint(one["type"]))
+    say(u"옵션 (--opt 이름=값)")
+    for option in one["options"]:
+        extra = u" (%s)" % u", ".join(option["enum"]) if option.get("enum") else u""
+        default = u" 기본 %s" % json.dumps(option["default"], ensure_ascii=False) if "default" in option else u""
+        say(u"  %-15s %s%s%s" % (option["name"], option["description"], extra, default))
+    say(u"  공통: %s" % u", ".join(option["name"] for option in book["common"]))
+    if one["type"] == "timeline":
+        sample = u'--raw "<이름 열>,<시작 열>,<끝 열>"'
+    elif one["type"] in RAW_FIRST:
+        sample = u'--raw "<열>,<열>"'
+    elif one["type"] == "gauge":
+        sample = u'--measure "<계산>" --const 목표=<숫자>'
+    elif one["type"] == "dumbbell" or u"둘째" in default_encoding(one["type"], [u"첫째", u"둘째"], [u"m"])[0].values():
+        sample = u'--rows "<열>" --cols "<열>"'
+    else:
+        sample = u'--rows "<열>"'
+    say(u"예: python3 desk.py chart <자료 이름> <패널 이름> --type %s --title \"<제목>\" %s --note \"<읽어 낸 것 한 줄>\"" % (one["type"], sample))
+    return 0
 
 
 # ---------------------------------------------------------------- 단서, 비용
@@ -943,7 +1521,7 @@ def build_state(only=None):
         if os.path.isdir(folder):
             for name in sorted(os.listdir(folder)):
                 path = os.path.join(folder, name)
-                if os.path.isfile(path) and name.rsplit(".", 1)[-1].lower() in ("xlsx", "zip", "html", "csv") and name != "index.html":
+                if os.path.isfile(path) and name.rsplit(".", 1)[-1].lower() in ("xlsx", "zip", "html", "csv") and name not in ("index.html", GALLERY):
                     files.append({"name": name, "href": ("samples/" if folder != OUT else "") + name, "group": label,
                                   "size": os.path.getsize(path)})
     stamps = [os.path.getmtime(path) for path in glob.glob(os.path.join(DESK, "*.json")) + glob.glob(os.path.join(DESK, "*", "*.json"))]
@@ -956,7 +1534,9 @@ def build_state(only=None):
                                                      "unmapped": data["tidy"]["unmapped"]} if data["tidy"] else None,
                       "columns": data["columns"], "rows": data["rows"], "skipped": data["skipped"],
                       "check": check_state(data)} for data in datasets],
-        "panels": [panel for panel in all_panels() if panel["dataset"] in names],
+        "panels": [dict((key, value) for key, value in panel.items() if key != "args")
+                   for panel in all_panels() if panel["dataset"] in names],
+        "gallery": GALLERY if os.path.isfile(os.path.join(OUT, GALLERY)) else None,
         "pins": read_json(os.path.join(DESK, "pins.json"), []),
         "cost": read_json(os.path.join(DESK, "cost.json"), []),
         "files": files,
@@ -964,15 +1544,30 @@ def build_state(only=None):
 
 
 def engine_page(state=None):
+    """대시보드 화면. state 를 주면 그 상태를 파일 안에 넣는다(내보내기). 차트 패널이 있으면 차트 묶음도 함께 넣는다."""
     with io.open(os.path.join(HERE, "engine.html"), encoding="utf-8") as handle:
         page = handle.read()
+    library = ""
+    if state is not None and any(panel.get("type") == "chart" for panel in state["panels"]):
+        with io.open(os.path.join(HERE, CHART_LIB), encoding="utf-8") as handle:
+            library = "<script>" + handle.read().replace("</script", "<\\/script") + "</script>"
+    page = page.replace("<!--__ZTD__-->", library, 1)
     inline = "null" if state is None else json.dumps(state, ensure_ascii=False).replace("<", "\\u003c")
     return page.replace("/*__STATE__*/null", inline, 1)
+
+
+def copy_assets():
+    """차트 묶음과 차트 47종 화면을 out/ 에 둔다. 크기가 같으면 다시 쓰지 않는다."""
+    for source, target in ((CHART_LIB, CHART_LIB), ("gallery.html", GALLERY)):
+        origin, copy = os.path.join(HERE, source), os.path.join(OUT, target)
+        if os.path.isfile(origin) and not (os.path.isfile(copy) and os.path.getsize(copy) == os.path.getsize(origin)):
+            shutil.copyfile(origin, copy)
 
 
 def publish(serve=True):
     """대시보드 화면(out/index.html)과 상태(out/state.json)를 다시 쓰고 서버가 꺼져 있으면 켠다."""
     os.makedirs(OUT, exist_ok=True)
+    copy_assets()
     write_json(os.path.join(OUT, "state.json"), build_state())
     with io.open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as handle:
         handle.write(engine_page())
@@ -999,6 +1594,7 @@ def cmd_export(args):
     state = build_state(only=set(data["name"] for data in datasets))
     state["files"] = []
     state["root"] = None
+    state["gallery"] = None
     state["exported"] = now()
     name = "dashboard-%s.html" % (args.name or datetime.date.today().strftime("%Y%m%d"))
     path = os.path.join(OUT, name)
@@ -1027,6 +1623,9 @@ def recipe_lines():
         for panel in all_panels():
             if panel["dataset"] != data["name"]:
                 continue
+            if panel["type"] == "chart":
+                lines.append(chart_recipe(panel))
+                continue
             parts = ["python3 desk.py panel", data["name"], panel["id"], "--type", panel["type"], "--title", quote(panel["title"])]
             for field in ("group", "x", "series", "rows", "cols"):
                 if panel.get(field):
@@ -1048,6 +1647,25 @@ def recipe_lines():
                     parts += [flag, quote(config[field])]
             lines.append(u" ".join(parts))
     return lines
+
+
+def chart_recipe(panel):
+    args = panel.get("args") or {}
+    parts = ["python3 desk.py chart", panel["dataset"], panel["id"], "--type", panel["chart"], "--title", quote(panel["title"])]
+    for flag in ("rows", "cols", "raw"):
+        if args.get(flag):
+            parts += ["--" + flag, quote(args[flag])]
+    for flag in ("measure", "where", "set", "opt", "const"):
+        for item in args.get(flag) or []:
+            parts += ["--" + flag, quote(item)]
+    if args.get("top") is not None:
+        parts += ["--top", str(args["top"])]
+    if args.get("wide"):
+        parts += ["--wide"]
+    for flag in ("highlight", "note", "by", "size"):
+        if args.get(flag):
+            parts += ["--" + flag, quote(args[flag])]
+    return u" ".join(parts)
 
 
 def cmd_recipe(_args):
@@ -1075,7 +1693,8 @@ def cmd_status(_args):
         say(u"  열: %s" % u", ".join(known_columns(data)))
         for panel in panels:
             if panel["dataset"] == data["name"]:
-                say(u"  패널 %s (%s): %s%s" % (panel["id"], panel["type"], panel["title"],
+                say(u"  패널 %s (%s): %s%s" % (panel["id"], "chart:" + panel["chart"] if panel["type"] == "chart" else panel["type"],
+                                             panel["title"],
                                              u" / 만든 담당: " + panel["by"] if panel.get("by") else u""))
     pins = read_json(os.path.join(DESK, "pins.json"), [])
     for index, pin in enumerate(pins, start=1):
@@ -1224,9 +1843,9 @@ claude plugin install {name}@{name}-market
 
 ## 들어 있는 것
 
-- `skills/`: 내 Skill(`{skill}`)과 살펴보기, 정리, 패널, 검산, 내보내기 Skill
+- `skills/`: 내 Skill(`{skill}`)과 살펴보기, 정리, 패널, 차트, 검산, 내보내기 Skill
 - `agents/`: 분석 담당, 검산 담당, 내가 만든 조사원
-- `kit/`: 대시보드를 만드는 도구
+- `kit/`: 대시보드를 만드는 도구. 차트 47종을 그리는 ztd-charts 묶음이 들어 있고 라이선스는 `kit/ZTD-CHARTS-NOTICE.md`에 있다
 """
 
 
@@ -1297,6 +1916,18 @@ def main(argv=None):
         one.add_argument("--" + flag)
     one.add_argument("--where", action="append")
     one.add_argument("--top", type=int)
+    one = sub.add_parser("chart")
+    one.add_argument("name")
+    one.add_argument("id")
+    one.add_argument("--type", required=True)
+    for flag in ("title", "rows", "cols", "raw", "highlight", "note", "by", "size"):
+        one.add_argument("--" + flag)
+    for flag in ("measure", "where", "set", "opt", "const"):
+        one.add_argument("--" + flag, action="append")
+    one.add_argument("--top", type=int)
+    one.add_argument("--wide", action="store_true")
+    one = sub.add_parser("charts")
+    one.add_argument("kind", nargs="?")
     one = sub.add_parser("panel-rm")
     one.add_argument("name")
     one.add_argument("id")
@@ -1329,7 +1960,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     commands = {
         "look": cmd_look, "values": cmd_values, "sheet": cmd_sheet, "load": cmd_load, "start": cmd_start, "pivot": cmd_pivot,
-        "rows": cmd_rows, "panel": cmd_panel, "panel-rm": cmd_panel_rm, "pin": cmd_pin, "cost": cmd_cost, "check": cmd_check,
+        "rows": cmd_rows, "panel": cmd_panel, "chart": cmd_chart, "charts": cmd_charts, "panel-rm": cmd_panel_rm, "pin": cmd_pin, "cost": cmd_cost, "check": cmd_check,
         "export": cmd_export, "recipe": cmd_recipe, "status": cmd_status, "pack": cmd_pack, "serve": cmd_serve,
         "init": cmd_init, "doctor": cmd_doctor,
     }

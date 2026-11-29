@@ -1,6 +1,6 @@
 # 엑셀 조사 실습 작업 폴더
 
-Claude Code 워크숍의 캡스톤 실습 폴더다. 지어낸 이커머스 회사 다온마켓의 엑셀 여섯 개에서 8월에 무슨 일이 있었는지 찾는다. 사용하는 사람은 개발자가 아닐 수 있다.
+Claude Code 워크숍의 캡스톤 실습 폴더다. 가상 이커머스 회사 다온마켓의 엑셀 여섯 개에서 8월에 무슨 일이 있었는지 찾는다. 사용하는 사람은 개발자가 아닐 수 있다.
 
 ## 말하는 법
 
@@ -19,8 +19,8 @@ Claude Code 워크숍의 캡스톤 실습 폴더다. 지어낸 이커머스 회�
 ## 도구
 
 - 엑셀과 대시보드는 `python3 desk.py <명령>`으로만 다룬다. 명령 전체는 `python3 desk.py --help`로 본다.
-- 자주 쓰는 명령: `start`(살펴보고 첫 화면), `values`(한 열의 표기와 건수), `load`(용어집으로 정리본 올리기), `pivot`(숫자를 표로), `panel`(패널 넣기), `pin`(단서 고정), `cost`(조사 비용 적기), `check`(검산), `export`(내보내기), `recipe`(지금 대시보드를 다시 만드는 명령 목록), `pack`(플러그인으로 묶기).
-- 순서가 정해진 일은 excel-desk 플러그인의 Skill을 쓴다: `/excel-desk:open`, `/excel-desk:tidy`, `/excel-desk:panel`, `/excel-desk:check`, `/excel-desk:export`, `/excel-desk:pack`.
+- 자주 쓰는 명령: `start`(살펴보고 첫 화면), `values`(한 열의 표기와 건수), `load`(용어집으로 정리본 올리기), `pivot`(숫자를 표로), `panel`(패널 넣기), `chart`(차트 47종 가운데 하나를 패널로 넣기), `pin`(단서 고정), `cost`(조사 비용 적기), `check`(검산), `export`(내보내기), `recipe`(지금 대시보드를 다시 만드는 명령 목록), `pack`(플러그인으로 묶기).
+- 순서가 정해진 일은 excel-desk 플러그인의 Skill을 쓴다: `/excel-desk:open`, `/excel-desk:tidy`, `/excel-desk:panel`, `/excel-desk:chart`, `/excel-desk:check`, `/excel-desk:export`, `/excel-desk:pack`.
 - 대시보드 HTML을 직접 쓰거나 고치지 않는다. 화면은 도구가 만든다.
 - 엑셀을 직접 풀어 읽지 않는다. 사용자가 실험으로 줄을 그대로 읽어 보라고 할 때만 `python3 desk.py rows`를 쓴다.
 - 결과는 브라우저에서 code-server 주소 끝에 `/proxy/8000/`을 붙여 연다. 화면은 스스로 새로 고친다.

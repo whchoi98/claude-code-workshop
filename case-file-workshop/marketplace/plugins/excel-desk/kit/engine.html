@@ -83,8 +83,8 @@ h1{margin:2px 0 0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:
 .lg{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:2px 4px;font-size:12.5px;color:var(--text-2);border-radius:6px}
 .lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .lg.dim{opacity:.4}.lg.on{color:var(--text);font-weight:700}
-svg{display:block;width:100%;overflow:visible}
-svg text{fill:var(--text-2);font-size:11.5px;font-family:inherit}
+svg[data-line]{display:block;width:100%;overflow:visible}
+svg[data-line] text{fill:var(--text-2);font-size:11.5px;font-family:inherit}
 .gl{stroke:var(--line);stroke-width:1}
 .heat{overflow-x:auto}
 .heat table{border-collapse:separate;border-spacing:2px;font-size:11.5px;width:100%}
@@ -119,11 +119,23 @@ table.mini th:first-child,table.mini td:first-child{text-align:left}
 .empty{padding:60px 20px;text-align:center;color:var(--text-2);border:1px dashed var(--line);border-radius:14px}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--pick);color:var(--surface);padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:40}
 .foot{margin-top:18px;font-size:12.5px;color:var(--text-3)}
+a.btn{text-decoration:none;color:inherit;display:inline-block}
+/* 차트 패널(ztd-charts). 카드가 패널의 테두리와 바탕을 그린다. */
+.panel.zp{padding:0;border:0;background:transparent;display:flex}
+.zc,.zmount{flex:1 1 auto;min-width:0;display:flex}
+.zp .ztd-card{flex:1 1 auto;min-width:0;box-sizing:border-box}
+.zp .ztd-card>footer,.zp .ztd-card>p{padding-right:52px}
+.zp .ztd-card h3{font-size:18px!important}
+.zview{position:absolute;right:16px;bottom:14px;z-index:2;background:var(--surface)}
+.zbox{flex:1 1 auto;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px 46px}
+.zbox .ptitle{margin-bottom:8px}
+.zerr{flex:1 1 auto;background:var(--surface);border:1px solid var(--bad);border-radius:14px;padding:14px 16px 46px;color:var(--bad-ink);font-size:13.5px}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
 <div id="tip" role="tooltip"></div>
+<!--__ZTD__-->
 <script>
 (function(){
 "use strict";
@@ -132,6 +144,11 @@ var S=null,ui={tab:null,mode:{},filters:{},search:{},sort:{},seen:null,table:{},
 var SEQ_L=["#cce3fd","#b6d5f8","#9dc8f7","#84b9f3","#6aabf1","#519ced","#338ced","#257de0","#2370cd","#1b64be","#1757ac","#0f4a96","#0e3d7e"];
 var SEQ_D=["#0e3d7e","#0f4a96","#1757ac","#1b64be","#2370cd","#257de0","#338ced","#519ced","#6aabf1","#84b9f3","#9dc8f7"];
 var DERIVED=["월별","주별","일별"];
+/* 차트 패널. desk.py 의 chart_table 과 같은 규칙으로 표를 만든다. */
+var BLANK="(빈 칸)",OTHER="기타",MELT_L="항목",MELT_V="값",RAW_LIMIT=5000;
+var LABEL_VALUE=["pie","donut","funnel","waffle","pareto","radialBar","lollipop","segmented","waterfall"];
+var GRID=["line","area","stream","bar","skyline","horizon","heatmap","bump","slope","radar","cohort","barRace","sparkTable","marimekko"];
+var zm={},zload=0;
 var app=document.getElementById("app"),tip=document.getElementById("tip");
 
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -278,19 +295,81 @@ function drawHeat(ds,p){
   p._table=[[rcol].concat(ckeys.map(function(c){return short(ccol,c||null)}))].concat(rkeys.map(function(r){return[short(rcol,r||null)].concat(ckeys.map(function(c){return shown(m,cells[r][c])}))}));
   return html
 }
+function fname(n){return String(n).replace(/\./g,"_")}
+function keyText(v){return v==null||v===""?BLANK:String(v)}
+function colKind(ds,name){if(DERIVED.indexOf(name)>=0)return"date";var i=ds.at[name];return i==null?"text":ds.columns[i].kind}
+function keyPlan(ds,col,idx,m,top){
+  var get=val(ds,colOf(ds,col)),kind=colKind(ds,col),map={},keys=[],lump={};
+  idx.forEach(function(k){var t=keyText(get(k));if(!map[t]){map[t]=[];keys.push(t)}map[t].push(k)});
+  if(kind==="date"||kind==="number"){
+    keys.sort(function(a,b){if(a===BLANK||b===BLANK)return a===b?0:a===BLANK?1:-1;if(kind==="number"){var d=parseFloat(a)-parseFloat(b);if(d)return d}return a<b?-1:a>b?1:0})}
+  else{var score={};keys.forEach(function(t){var v=agg(ds,m,map[t]);score[t]=v==null?-1e18:v});
+    keys.sort(function(a,b){return score[b]-score[a]||(a<b?-1:a>b?1:0)});
+    if(top&&keys.length>top){keys.slice(top).forEach(function(t){lump[t]=OTHER});keys=keys.slice(0,top);if(keys.indexOf(OTHER)<0)keys.push(OTHER)}}
+  return{keys:keys,key:function(k){var t=keyText(get(k));return lump[t]||t}}
+}
+function chartTable(ds,p,idx){
+  var consts=p.consts||{},out=[];
+  function add(o){Object.keys(consts).forEach(function(c){o[c]=consts[c]});out.push(o)}
+  if(p.raw&&p.raw.length){var gets=p.raw.map(function(n){return val(ds,colOf(ds,n))}),step=Math.max(1,Math.ceil(idx.length/RAW_LIMIT));
+    for(var i=0;i<idx.length;i+=step){var o={};p.raw.forEach(function(n,j){var v=gets[j](idx[i]);o[fname(n)]=v==null?null:v});add(o)}
+    return out}
+  var ms=p.measures,fs=p.mfields,gs=p.rows||[];
+  if(!gs.length){var vals=ms.map(function(m){return agg(ds,m,idx)});
+    if(LABEL_VALUE.indexOf(p.chart)>=0)return ms.map(function(m,i){var o={};o[MELT_L]=m.label;o[MELT_V]=vals[i];return o});
+    var one={};fs.forEach(function(f,i){one[f]=vals[i]});add(one);return out}
+  var plans=gs.map(function(c){return keyPlan(ds,c,idx,ms[0],p.top)}),cells={};
+  idx.forEach(function(k){var key=plans.map(function(pl){return pl.key(k)}).join("\u0001");(cells[key]=cells[key]||[]).push(k)});
+  var fill=GRID.indexOf(p.chart)>=0,names=gs.map(fname);
+  if(p.wide){plans[0].keys.forEach(function(a){var o={};o[names[0]]=a;
+      plans[1].keys.forEach(function(b){var part=cells[a+"\u0001"+b]||[];o[fname(b)]=part.length||fill?agg(ds,ms[0],part):null});add(o)});
+    return out}
+  var combos=[[]];plans.forEach(function(pl){var next=[];combos.forEach(function(c){pl.keys.forEach(function(k){next.push(c.concat([k]))})});combos=next});
+  combos.forEach(function(c){var part=cells[c.join("\u0001")]||[];if(!part.length&&!fill)return;
+    var o={};names.forEach(function(n,i){o[n]=c[i]});fs.forEach(function(f,i){o[f]=agg(ds,ms[i],part)});add(o)});
+  return out
+}
+function ztheme(){return isDark()?{base:"dark",theme:{radius:14,panel:"#191919",bg:"#191919",line:"#313131",accent:"#338ced",accentText:"#84b9f3",tint:"rgba(51,140,237,.16)"}}
+  :{base:"light",theme:{radius:14,panel:"#ffffff",bg:"#ffffff",line:"#e1dfd7"}}}
+function loadZtd(){if(zload)return;zload=1;var sc=document.createElement("script");sc.src="ztd-charts.js";
+  sc.onload=function(){zload=2;body()};sc.onerror=function(){zload=3;body()};document.head.appendChild(sc)}
+function drawChart(ds,p,el,key){
+  var gs=p.rows||[],own=gs.length?colOf(ds,gs[0]):null,f0=gs.length?fname(gs[0]):null;
+  var idx=filtered(ds,baseIdx(ds,p),own?[own]:null),table=chartTable(ds,p,idx),fields=[];
+  table.slice(0,200).forEach(function(o){Object.keys(o).forEach(function(f){if(fields.indexOf(f)<0)fields.push(f)})});
+  p._table=[fields].concat(table.slice(0,200).map(function(o){return fields.map(function(f){var v=o[f];return v==null?"-":typeof v==="number"?fmt(v):v})}));
+  function box(text){return'<div class="zbox"><div class="ptitle">'+esc(p.title)+'</div>'+text+"</div>"}
+  if(!table.length){el.innerHTML=box('<div class="cap">조건에 맞는 줄이 없습니다. 위의 조건을 지우면 다시 보입니다.</div>');return}
+  if(ui.table[key]){el.innerHTML=box(miniTable(p._table)+(table.length>200?'<div class="cap">'+fmt(table.length)+"줄 가운데 200줄</div>":""));return}
+  if(!window.ZtdDesk){el.innerHTML=box('<div class="cap">'+(zload===3?"차트 도구를 불러오지 못했습니다. Claude Code에서 대시보드 화면을 다시 켜 달라고 요청하세요.":"차트를 불러오는 중입니다.")+"</div>");loadZtd();return}
+  var opt={},enc=p.encoding||{},sel=own?picked(ds,own):[],ck=ds.check||{state:"none"},th=ztheme();
+  Object.keys(p.options||{}).forEach(function(o){opt[o]=p.options[o]});opt.locale="ko-KR";
+  if(sel.length&&(enc.label===f0||enc.region===f0||(p.chart==="bar"&&enc.x===f0&&!enc.series)))opt.highlight=sel.map(function(k){return k===""?BLANK:k});
+  var notes=[];if(p.by)notes.push("만든 담당 "+p.by);if(ck.state==="ok")notes.push("검산 통과");else if(ck.state==="bad")notes.push("검산 불일치");
+  var card={title:p.title,subtitle:(p.desc?p.desc+", ":"")+(idx.length!==ds.rows.length?"좁힌 ":"전체 ")+fmt(idx.length)+"줄 기준",legend:"auto",
+    source:String(ds.file).split("/").pop(),download:["csv","png"]};
+  if(p.note)card.takeaway=p.note;if(notes.length)card.note=notes.join(", ");
+  var spec={type:p.chart,data:table,encoding:enc,options:opt,card:card},seen=ZtdDesk.validate(spec);
+  if(seen&&seen.valid===false){el.innerHTML='<div class="zerr" role="alert"><b>'+esc(p.title)+"</b><br>이 차트를 그리지 못했습니다. "+esc((seen.errors||[]).map(function(x){return x.message||x}).join(" "))+"</div>";return}
+  var node=zm[key]||(zm[key]=document.createElement("div"));node.className="zmount";el.appendChild(node);
+  ZtdDesk.mount(node,spec,{theme:th.theme,base:th.base,locale:"ko-KR",stamp:p.changed+"|"+S.version,
+    onClick:function(e){if(!e||!e.datum||!own)return;var v=e.datum[f0];if(v==null||v===OTHER)return;toggle(ds,own,v===BLANK?"":String(v))}})
+}
 function miniTable(t){if(!t)return"";var h='<div class="scroll" style="max-height:260px"><table class="mini"><thead><tr>';t[0].forEach(function(c){h+="<th>"+esc(c)+"</th>"});h+="</tr></thead><tbody>";
   t.slice(1).forEach(function(r){h+="<tr>";r.forEach(function(c){h+="<td>"+esc(c)+"</td>"});h+="</tr>"});return h+"</tbody></table></div>"}
 
 /* ---------- 화면 ---------- */
 function current(){if(!S||!S.datasets.length)return null;var ds=S.datasets.filter(function(d){return d.name===ui.tab})[0];if(!ds){ds=S.datasets[0];ui.tab=ds.name}return ds}
 function costInfo(){var prev=0,total=0,items=[];(S.cost||[]).forEach(function(c){var inc=c.usd>=prev?c.usd-prev:c.usd;prev=c.usd;total+=inc;items.push({label:c.label,usd:inc,note:c.note})});return{total:total,items:items}}
+function gallery(){return S&&S.gallery?'<a class="btn" href="'+esc(S.gallery)+'" target="_blank" rel="noopener">차트 47종</a>':""}
 function shell(){
   var ds=current();
   if(!ds){var hasFiles=S&&S.files&&S.files.length;
-    app.innerHTML='<header class="top"><div><div class="brand">EXCEL DESK</div><h1>엑셀 조사 대시보드</h1></div><div class="tools">'+(hasFiles?'<button class="btn" data-act="pop" data-pop="files">파일 '+S.files.length+"개</button>":"")+'<button class="btn" data-act="theme">'+(isDark()?"밝게":"어둡게")+'</button></div></header><div class="empty">아직 올린 자료가 없습니다. Claude Code에서 엑셀을 살펴봐 달라고 요청하면 이 화면에 나타납니다.'+(hasFiles?"<br>샘플 엑셀은 오른쪽 위 「파일」 단추에서 내려받아 열어 볼 수 있습니다.":"")+"</div>";return}
+    app.innerHTML='<header class="top"><div><div class="brand">EXCEL DESK</div><h1>엑셀 조사 대시보드</h1></div><div class="tools">'+gallery()+(hasFiles?'<button class="btn" data-act="pop" data-pop="files">파일 '+S.files.length+"개</button>":"")+'<button class="btn" data-act="theme">'+(isDark()?"밝게":"어둡게")+'</button></div></header><div class="empty">아직 올린 자료가 없습니다. Claude Code에서 엑셀을 살펴봐 달라고 요청하면 이 화면에 나타납니다.'+(hasFiles?"<br>샘플 엑셀은 오른쪽 위 「파일」 단추에서 내려받아 열어 볼 수 있습니다.":"")+"</div>";return}
   var h='<header class="top"><div><div class="brand">EXCEL DESK</div><h1>'+esc(ds.title)+'</h1><div class="sub">'+esc(ds.file)+", "+fmt(ds.rows.length)+"줄"+(ds.skipped?", 날짜 없는 줄 "+ds.skipped+"개 제외":"")+(S.exported?", 내보낸 시각 "+esc(S.exported.replace("T"," ")):"")+'</div></div><div class="tools">';
   var cost=costInfo();
   if(cost.items.length)h+='<button class="btn" data-act="pop" data-pop="cost">조사 비용 $'+cost.total.toFixed(2)+"</button>";
+  h+=gallery();
   if(S.files&&S.files.length)h+='<button class="btn" data-act="pop" data-pop="files">파일 '+S.files.length+"개</button>";
   h+='<button class="btn" data-act="theme">'+(isDark()?"밝게":"어둡게")+"</button></div></header>";
   if(S.datasets.length>1){h+='<div class="tabs" role="tablist">';S.datasets.forEach(function(d){h+='<button class="tab" role="tab" aria-selected="'+(d.name===ds.name)+'" data-act="tab" data-tab="'+esc(d.name)+'">'+esc(d.title)+"<small>"+fmt(d.rows.length)+"줄</small></button>"});h+="</div>"}
@@ -309,7 +388,7 @@ function body(){
   var f=ui.filters[ds.name]||{},h='<div class="chips">',n=0;
   Object.keys(f).forEach(function(col){f[col].forEach(function(key){n++;h+='<button class="chip" data-act="pick" data-col="'+esc(col)+'" data-key="'+esc(key)+'" title="누르면 이 조건을 뺍니다">'+esc(col)+" <b>"+esc(long(col,key||null))+"</b> ×</button>"})});
   if(ui.search[ds.name]){n++;h+='<button class="chip" data-act="unsearch">찾기 <b>'+esc(ui.search[ds.name])+"</b> ×</button>"}
-  h+=n?'<button class="link" data-act="clear">조건 모두 지우기</button>':"막대, 선의 점, 칸을 누르면 모든 패널이 그 조건으로 좁혀집니다.";
+  h+=n?'<button class="link" data-act="clear">조건 모두 지우기</button>':"막대, 선의 점, 칸, 차트의 항목을 누르면 모든 패널이 그 조건으로 좁혀집니다.";
   h+="</div>";
   if(S.pins&&S.pins.length){h+='<div class="pins">';S.pins.forEach(function(p,i){h+='<div class="pin"><span>단서 '+(i+1)+"</span>"+esc(p.text)+"</div>"});h+="</div>"}
   var panels=S.panels.filter(function(p){return p.dataset===ds.name});
@@ -317,15 +396,18 @@ function body(){
   var seenNow={},ck=ds.check||{state:"none"};
   panels.forEach(function(p){var key=p.dataset+"--"+p.id;seenNow[key]=1;
     var fresh=ui.seen&&!ui.seen[key],tv=ui.table[key];
+    if(p.type==="chart"){h+='<section class="panel zp '+esc(p.size||"m")+(fresh?" fresh":"")+'" data-panel="'+esc(key)+'"><div class="pbody zc" data-type="chart" data-key="'+esc(key)+'"></div>'+
+      '<button class="pview zview" data-act="view" data-key="'+esc(key)+'" aria-pressed="'+!!tv+'">'+(tv?"그림":"표")+"</button></section>";return}
     h+='<section class="panel '+esc(p.size||"m")+(fresh?" fresh":"")+'" data-panel="'+esc(key)+'"><div class="phead"><div class="ptitle">'+esc(p.title)+"</div>"+(p.by?'<span class="pby">'+esc(p.by)+"</span>":"")+(ck.state==="ok"?'<span class="pck ok" title="이 자료는 검산을 통과했습니다">✓ 검산</span>':ck.state==="bad"?'<span class="pck bad" title="검산에서 맞지 않는 곳이 있습니다">! 불일치</span>':"")+
       (p.type!=="number"?'<button class="pview" data-act="view" data-key="'+esc(key)+'" aria-pressed="'+!!tv+'">'+(tv?"그림":"표")+"</button>":"")+'</div><div class="pbody" data-type="'+p.type+'" data-key="'+esc(key)+'"></div>'+(p.note?'<p class="pnote">'+esc(p.note)+"</p>":"")+"</section>"});
   h+="</div>";
   if(!panels.length)h+='<div class="empty">아직 패널이 없습니다. Claude Code에서 보고 싶은 것을 말로 요청하세요.</div>';
   h+='<div class="tablebox"><div class="tablehead"><h2>해당 줄</h2><span id="rowcount"></span></div><div class="scroll" id="rows"></div></div>';
-  h+='<div class="foot">excel-desk로 만든 화면입니다. 숫자는 올린 엑셀에서 계산했습니다. 패널 오른쪽 위의 표 단추로 같은 내용을 표로 볼 수 있습니다.</div>';
+  h+='<div class="foot">excel-desk로 만든 화면입니다. 숫자는 올린 엑셀에서 계산했습니다. 패널의 표 단추로 같은 내용을 표로 볼 수 있습니다.'+(panels.some(function(p){return p.type==="chart"})?" 카드 모양 차트는 ztd-charts로 그렸습니다.":"")+"</div>";
   box.innerHTML=h;
   ui.seen=ui.seen||{};Object.keys(seenNow).forEach(function(k){ui.seen[k]=1});
   panels.forEach(function(p){var key=p.dataset+"--"+p.id,el=box.querySelector('.pbody[data-key="'+cssq(key)+'"]');if(!el)return;
+    if(p.type==="chart"){drawChart(ds,p,el,key);return}
     var html=p.type==="number"?drawNumber(ds,p):p.type==="bar"?drawBar(ds,p):p.type==="line"?drawLine(ds,p,el.clientWidth):drawHeat(ds,p);
     el.innerHTML=ui.table[key]?miniTable(p._table):html});
   rows(ds)
@@ -392,6 +474,7 @@ var resizeTimer=null;window.addEventListener("resize",function(){clearTimeout(re
 /* ---------- 자료 받기 ---------- */
 function take(next,first){
   var old=S;S=next;S.datasets.forEach(prep);
+  Object.keys(zm).forEach(function(k){if(!S.panels.some(function(p){return p.type==="chart"&&p.dataset+"--"+p.id===k})){if(window.ZtdDesk)ZtdDesk.unmount(zm[k]);delete zm[k]}});
   var names=S.datasets.map(function(d){return d.name});
   if(!first&&old){var before=old.datasets.map(function(d){return d.name}),added=names.filter(function(n){return before.indexOf(n)<0});
     if(added.length)ui.tab=added[added.length-1];

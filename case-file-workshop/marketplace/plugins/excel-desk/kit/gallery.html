@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>차트 47종</title>
+<style>
+:root{color-scheme:light;--bg:#f4f3ef;--surface:#ffffff;--surface-2:#efede7;--line:#e1dfd7;--text:#191919;--text-2:#666666;--text-3:#8c8c8c;--pick:#191919;--s1:#257de0;--chip:#e9f1fc;--chip-ink:#14519e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111111;--surface:#191919;--surface-2:#242424;--line:#313131;--text:#efefef;--text-2:#9c9c9c;--text-3:#7a7a7a;--pick:#efefef;--s1:#338ced;--chip:#17304f;--chip-ink:#a9cdf8}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111111;--surface:#191919;--surface-2:#242424;--line:#313131;--text:#efefef;--text-2:#9c9c9c;--text-3:#7a7a7a;--pick:#efefef;--s1:#338ced;--chip:#17304f;--chip-ink:#a9cdf8}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 16px 72px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 20px;margin-bottom:14px}
+.brand{font-size:12px;letter-spacing:.08em;color:var(--text-3);font-weight:700}
+h1{margin:2px 0 0;font-size:28px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--text-2);font-size:13.5px;margin-top:2px;max-width:70ch}
+.tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:600;white-space:nowrap;text-decoration:none;color:inherit}
+.btn:hover{border-color:var(--text-2)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tab{border:1px solid var(--line);background:transparent;border-radius:10px;padding:6px 12px;font-weight:700;font-size:13.5px;color:var(--text-2)}
+.tab[aria-pressed="true"]{background:var(--surface);color:var(--text);border-color:var(--text)}
+.tab small{font-weight:500;color:var(--text-3);margin-left:5px}
+h2{font-size:17px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.head{display:flex;gap:8px;align-items:baseline}
+.name{font-size:16px;font-weight:800;flex:1 1 auto;min-width:0}
+.level{flex:none;font-size:11.5px;font-weight:700;color:var(--text-2);background:var(--surface-2);border-radius:999px;padding:2px 8px}
+.sum{font-size:13.5px;color:var(--text-2);margin:0}
+.plot{min-height:220px;display:flex;flex-direction:column;justify-content:center}
+.when{font-size:12.5px;color:var(--text-2);margin:0}
+.when b{color:var(--text);font-weight:700}
+.say{display:flex;gap:8px;align-items:center;border-top:1px dashed var(--line);padding-top:8px;margin-top:auto}
+.say code{flex:1 1 auto;min-width:0;font-family:inherit;font-size:13px;background:var(--chip);color:var(--chip-ink);border-radius:8px;padding:5px 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy{flex:none;border:1px solid var(--line);background:transparent;border-radius:8px;font-size:12px;padding:4px 9px;color:var(--text-2)}
+.zerr{color:#b3261e;font-size:13px}
+.foot{margin-top:22px;font-size:12.5px;color:var(--text-3)}
+.foot a{color:inherit}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--pick);color:var(--surface);padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:600;z-index:40}
+@media (max-width:520px){h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="brand">EXCEL DESK</div>
+    <h1>차트 47종</h1>
+    <div class="sub">대시보드에 넣을 수 있는 차트입니다. 마음에 드는 모양을 고르고 아래 문장을 복사해 Claude Code에 붙여 넣은 뒤 보고 싶은 내용을 덧붙이세요. 그림 속 숫자는 모양을 보여 주려고 지어낸 예시입니다.</div>
+  </div>
+  <div class="tools">
+    <a class="btn" href="./">대시보드로</a>
+    <button class="btn" id="theme" type="button">어둡게</button>
+  </div>
+</header>
+<div class="tabs" id="tabs" role="group" aria-label="묶음 고르기"></div>
+<div id="list"></div>
+<div class="foot" id="foot"></div>
+</div>
+<script src="ztd-charts.js"></script>
+<script>
+(function(){
+"use strict";
+var list=document.getElementById("list"),tabs=document.getElementById("tabs"),pick="all",nodes=[];
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function isDark(){var t=document.documentElement.getAttribute("data-theme");return t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches}
+function ztheme(){return isDark()?{base:"dark",theme:{panel:"#191919",bg:"#191919",line:"#313131",accent:"#338ced",accentText:"#84b9f3",tint:"rgba(51,140,237,.16)"}}:{base:"light",theme:{panel:"#ffffff",bg:"#ffffff",line:"#e1dfd7"}}}
+function particle(name){var c=name.charCodeAt(name.length-1);if(c<0xac00||c>0xd7a3)return"로";var j=(c-0xac00)%28;return j===0||j===8?"로":"으로"}
+function toast(text){var t=document.createElement("div");t.className="toast";t.textContent=text;document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+try{var saved=localStorage.getItem("desk-theme");if(saved)document.documentElement.setAttribute("data-theme",saved)}catch(x){}
+if(!window.ZtdDesk){list.innerHTML='<p class="sub">차트 도구를 불러오지 못했습니다. Claude Code에서 대시보드 화면을 다시 켜 달라고 요청하세요.</p>';return}
+var charts=ZtdDesk.charts(),groups=ZtdDesk.groups,levels={};
+ZtdDesk.levels.forEach(function(l){levels[l.id]=l.ko});
+function draw(){
+  var th=ztheme();
+  nodes.forEach(function(n){ZtdDesk.unmount(n)});nodes=[];
+  var h="";
+  groups.forEach(function(g){
+    if(pick!=="all"&&pick!==g.id)return;
+    var items=charts.filter(function(d){return d.group===g.id});if(!items.length)return;
+    h+="<h2>"+esc(g.ko)+" <small style=\"font-weight:500;color:var(--text-3)\">"+items.length+"종</small></h2><div class=\"grid\">";
+    items.forEach(function(d){var say=d.name+particle(d.name)+" 보여 줘: ";
+      h+='<section class="item"><div class="head"><div class="name">'+esc(d.name)+'</div><span class="level">'+esc(levels[d.level]||d.level)+'</span></div>'+
+        '<p class="sum">'+esc(d.summary)+'</p><div class="plot" data-type="'+esc(d.type)+'"></div>'+
+        '<p class="when"><b>쓸 때</b> '+esc(d.useWhen)+'</p><p class="when"><b>피할 때</b> '+esc(d.avoidWhen)+'</p>'+
+        '<div class="say"><code>'+esc(say)+'</code><button class="copy" type="button" data-say="'+esc(say)+'">복사</button></div></section>'});
+    h+="</div>"});
+  list.innerHTML=h;
+  list.querySelectorAll(".plot").forEach(function(el){
+    var d=charts.filter(function(c){return c.type===el.getAttribute("data-type")})[0],ex=d.example,opt={};
+    Object.keys(ex.options||{}).forEach(function(k){opt[k]=ex.options[k]});opt.height=220;opt.locale="ko-KR";
+    var node=document.createElement("div");el.appendChild(node);nodes.push(node);
+    ZtdDesk.mount(node,{type:ex.type,data:ex.data,encoding:ex.encoding,options:opt},{theme:th.theme,base:th.base,locale:"ko-KR"})});
+  document.getElementById("theme").textContent=isDark()?"밝게":"어둡게";
+}
+function drawTabs(){
+  var h='<button class="tab" type="button" data-g="all" aria-pressed="'+(pick==="all")+'">전체<small>'+charts.length+"</small></button>";
+  groups.forEach(function(g){var n=charts.filter(function(d){return d.group===g.id}).length;if(n)h+='<button class="tab" type="button" data-g="'+esc(g.id)+'" aria-pressed="'+(pick===g.id)+'">'+esc(g.ko)+"<small>"+n+"</small></button>"});
+  tabs.innerHTML=h;
+}
+document.addEventListener("click",function(e){
+  var tab=e.target.closest("[data-g]");if(tab){pick=tab.getAttribute("data-g");drawTabs();draw();return}
+  var copy=e.target.closest("[data-say]");
+  if(copy){var text=copy.getAttribute("data-say");
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast("복사했습니다. Claude Code에 붙여 넣으세요")},function(){toast("복사하지 못했습니다. 문장을 직접 입력하세요")})}
+    else{var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("복사했습니다. Claude Code에 붙여 넣으세요")}catch(x){toast("복사하지 못했습니다. 문장을 직접 입력하세요")}ta.remove()}
+    return}
+  if(e.target.id==="theme"){var next=isDark()?"light":"dark";document.documentElement.setAttribute("data-theme",next);try{localStorage.setItem("desk-theme",next)}catch(x){}draw()}
+});
+document.getElementById("foot").innerHTML="차트는 ztd-charts "+esc(ZtdDesk.version)+"(MIT)로 그립니다. 지도는 Natural Earth, 미국 인구조사국, geoBoundaries의 공개 자료에서 만든 것입니다.";
+drawTabs();draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "excel-desk-charts-build",
+  "private": true,
+  "description": "Builds kit/ztd-charts.js (React + ztd-charts in one browser file) and kit/charts.json for the excel-desk plugin",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "ztd-charts": "0.13.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
