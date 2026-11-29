@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone 8, Case File - Claude Code Deep Dive Workshop · My Workshop</title>
+
+<link rel="stylesheet" href="assets/reader.css">
+<link rel="stylesheet" href="assets/legacy/ClaudeCode_Day2_CaseFile_HandsOnLab.css">
+<link rel="stylesheet" href="assets/workshop.css">
+<script src="assets/theme.js"></script>
+</head>
+<body data-course-key="day2-case-lab" data-page="ClaudeCode_Day2_CaseFile_HandsOnLab.html" data-current-chapter="ClaudeCode_Day2_CaseFile_HandsOnLab">
+<a class="skip-link" href="#workshop-main">실습 본문으로 건너뛰기</a>
+
+<aside id="course-nav" class="sidebar" aria-label="워크샵 과정 목차">
+  <div class="sidebar-brand">
+    <a class="brand" href="ClaudeCode_Day2_CaseFile_HandsOnLab.html">
+      <img class="brand-aws-logo" src="assets/aws-logo.png" alt="AWS" width="48" height="29">
+      <span><strong>Claude Code</strong><span>DEEP DIVE WORKSHOP</span></span>
+    </a>
+    <button class="icon-button mobile-only js-only" type="button" data-nav-close aria-label="목차 닫기"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="sidebar-caption"><span class="eyebrow-dot"></span> HANDS-ON LAB HANDBOOK</div>
+  <label class="nav-search js-only" for="chapter-search"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+    <input id="chapter-search" type="search" placeholder="실습 제목 검색" autocomplete="off" aria-label="실습 제목 검색"><kbd>/</kbd>
+  </label>
+  <nav class="chapter-navigation" id="chapter-navigation" aria-label="전체 과정">
+    <a class="overview-link" href="ClaudeCode_Day2_CaseFile_HandsOnLab.html">이 실습 처음으로 <span>TOP</span></a>
+    <section class="nav-group" data-nav-group><h2><span>캡스톤 · 프로젝트 선택</span><span>1개</span></h2><ol><li data-nav-entry data-search="캡스톤 · 프로젝트 선택 M8 Case File · 엑셀 조사 8월에 무슨 일이 있었나 대시보드 조사팀 검산"><a class="chapter-link" href="ClaudeCode_Day2_CaseFile_HandsOnLab.html" data-chapter-link="ClaudeCode_Day2_CaseFile_HandsOnLab" data-core-chapter="true" title="8월에 무슨 일이 있었나" aria-current="page"><span class="nav-number">M8</span><span class="nav-title">Case File · 엑셀 조사</span><span class="read-indicator"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span></a></li></ol></section>
+    <p class="search-empty" data-search-empty hidden>검색 결과가 없습니다.</p>
+    <span class="sr-only" role="status" data-search-result></span>
+  </nav>
+  <div class="reading-progress">
+    <div class="progress-label"><span>실습 읽기</span><strong data-progress-count>0 / 1 읽음</strong></div>
+    <progress max="1" value="0" data-reading-progress aria-label="실습 읽기 진행률"></progress>
+    <p data-storage-note>읽기 기록은 이 브라우저에 저장됩니다.</p>
+    <button class="text-button js-only" type="button" data-reset-progress hidden>읽기 기록 초기화</button>
+  </div>
+</aside>
+<button class="nav-backdrop" type="button" data-nav-backdrop aria-label="목차 닫기" hidden></button>
+<div class="workspace" data-workspace>
+  <header class="topbar">
+    <div class="topbar-leading">
+      <button class="toolbar-button mobile-only js-only" type="button" data-nav-toggle aria-controls="course-nav" aria-expanded="false" aria-label="과정 목차 열기"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <nav class="breadcrumb" aria-label="현재 위치"><a href="ClaudeCode_Day2_CaseFile_HandsOnLab.html">Claude Code Workshop</a><span aria-hidden="true">/</span><span>캡스톤 · 프로젝트 선택 · M8</span></nav>
+    </div>
+    <div class="toolbar js-only">
+      <button class="toolbar-button" type="button" data-theme-toggle aria-label="어두운 화면으로 전환" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></svg><span data-theme-label>다크</span></button>
+      <button class="toolbar-button" type="button" data-print aria-label="이 페이지 인쇄"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Z"/></svg><span>인쇄</span></button>
+    </div>
+  </header>
+  <main id="workshop-main" tabindex="-1">
+    <noscript><p class="noscript-note">본문과 목차는 그대로 읽을 수 있습니다. 복사, 테마, 읽기 기록 기능에는 JavaScript가 필요합니다.</p></noscript>
+    <div class="article-layout">
+      <article class="lesson"><div class="legacy-content" id="workshop-content">
+<header class="hero">
+<span class="eyebrow">CAPSTONE 8 / CASE FILE / 140 MIN</span>
+<h1>8월에 무슨 일이 있었나</h1>
+<div class="subtitle">엑셀 정리, 조사팀, 검산, 비용, 내 Skill과 플러그인</div>
+<p class="lede">
+    지어낸 이커머스 회사 다온마켓의 엑셀 여섯 개에서 <strong>8월에 무슨 일이 있었는지</strong> 찾습니다.
+    코드를 작성하지 않고 말로 요청합니다. 요청할 때마다 대시보드에 패널이 늘어나고 그 화면을 눌러 가며 다음 단서를 찾습니다.
+    마지막에는 오늘 한 일을 내 Skill과 플러그인으로 묶어 가져갑니다. 각자 자기 속도로 진행합니다.
+  </p>
+<div class="hero-meta">
+<span>소요 시간 <strong>140분</strong></span>
+<span>미션 <strong>6개와 준비</strong></span>
+<span>산출물 <strong>대시보드, 정리본 엑셀, 내 Skill, 내 플러그인</strong></span>
+<span>Update <strong>2026.12</strong></span>
+</div>
+</header>
+<nav aria-label="미션 진행 타임라인" class="timeline">
+<div class="timeline-inner">
+<span class="timeline-label">진행 <strong id="progress-count">0/7</strong></span>
+<div class="segments" id="segments">
+<button class="seg" data-task="ready" style="flex:12" title="준비, 10분"><span class="fill"></span><span class="seg-txt">준비</span></button>
+<button class="seg" data-task="m1" style="flex:25" title="1 정리, 25분"><span class="fill"></span><span class="seg-txt">1 정리</span></button>
+<button class="seg" data-task="m2" style="flex:25" title="2 조사팀, 25분"><span class="fill"></span><span class="seg-txt">2 조사팀</span></button>
+<button class="seg" data-task="m3" style="flex:20" title="3 검산, 20분"><span class="fill"></span><span class="seg-txt">3 검산</span></button>
+<button class="seg" data-task="m4" style="flex:15" title="4 비용, 15분"><span class="fill"></span><span class="seg-txt">4 비용</span></button>
+<button class="seg" data-task="m5" style="flex:20" title="5 내 Skill, 20분"><span class="fill"></span><span class="seg-txt">5 내 Skill</span></button>
+<button class="seg" data-task="m6" style="flex:15" title="6 플러그인, 15분"><span class="fill"></span><span class="seg-txt">6 플러그인</span></button>
+</div>
+<span class="timeline-label">140 min</span>
+</div>
+</nav>
+<div class="layout">
+
+<div class="original-main">
+<figure style="margin:14px 0 18px;">
+<img alt="패널이 늘어난 대시보드 예시. 위쪽에 찾기 상자와 검산 표시가 있고 아래로 단서 한 줄, 숫자 카드 네 장, 선 그래프 두 개, 막대 순위 두 개, 히트맵이 이어진다" loading="lazy" src="assets/day2-lab/dashboard.png" style="width:100%; max-width:1100px; display:block; border:1px solid var(--line); border-radius:10px;"/>
+<figcaption style="margin-top:6px; font-size:13px; color:var(--muted);">오늘 만들 화면의 예시입니다. 요청할 때마다 패널이 하나씩 늘어납니다. 막대, 선의 점, 칸을 누르면 모든 패널이 그 조건으로 좁혀집니다.</figcaption>
+</figure>
+<section class="task" id="ready">
+<div class="task-head"><span class="task-num">SETUP</span><h2>준비, 설치하고 첫 화면 열기</h2><span class="time-badge">10분</span></div>
+<p class="task-goal">
+    실습 자료를 받아 설치하고 고객 문의 대장을 열어 <strong>대시보드 첫 화면</strong>을 확인합니다.
+</p>
+<div class="callout tip">
+<span class="co-title">사건 의뢰서</span>
+    다온마켓 운영 회의를 앞두고 고객 문의 대장을 정리하고 있습니다. 월별 요약을 보니 <strong>8월만 재문의율이 다른 달의 두 배</strong>입니다. 팀장이 묻습니다. "8월에 무슨 일이 있었나요?" 답은 요약표에 없습니다. 손으로 입력한 대장 원본과 다른 부서의 엑셀에 흩어져 있습니다. 다온마켓은 실습용으로 지은 회사이고 엑셀 여섯 개는 모두 지어낸 자료입니다.
+  </div>
+<div class="step-title"><span class="step-no">1</span>실습 자료 받기, 터미널에서 두 줄</div>
+<p class="body">code-server의 터미널에서 아래 두 줄을 차례로 실행합니다. 첫째 줄은 실습 자료를 내려받습니다. 둘째 줄은 작업 폴더를 <code class="inline">~/case-lab</code>에 만들고 엑셀을 읽는 데 필요한 Python 라이브러리와 오늘 사용할 <strong>excel-desk 플러그인</strong>을 설치합니다. 30초쯤 걸립니다.</p>
+<div class="code-wrap" data-code-kind="terminal">
+<div class="code-head"><span class="code-label"><span aria-hidden="true" class="terminal-lights"><span class="terminal-light-close"></span><span class="terminal-light-minimize"></span><span class="terminal-light-zoom"></span></span>Terminal, 자료 받기 1/2</span><button aria-label="Terminal, 자료 받기 1/2 복사" class="ws-copy" data-copy-code="workshop-code-001" data-copy-label="Terminal, 자료 받기 1/2 복사" type="button">복사</button></div>
+<pre id="workshop-code-001"><code>git clone -q --depth 1 https://github.com/whchoi98/claude-code-workshop ~/claude-code-workshop</code></pre>
+</div>
+<div class="code-wrap" data-code-kind="terminal">
+<div class="code-head"><span class="code-label"><span aria-hidden="true" class="terminal-lights"><span class="terminal-light-close"></span><span class="terminal-light-minimize"></span><span class="terminal-light-zoom"></span></span>Terminal, 자료 받기 2/2</span><button aria-label="Terminal, 자료 받기 2/2 복사" class="ws-copy" data-copy-code="workshop-code-002" data-copy-label="Terminal, 자료 받기 2/2 복사" type="button">복사</button></div>
+<pre id="workshop-code-002"><code>bash ~/claude-code-workshop/case-file-workshop/scripts/setup-lab.sh</code></pre>
+</div>
+<p class="body">출력 끝부분에 <strong>준비가 끝났습니다</strong>가 표시되면 됩니다. 여러 번 실행해도 괜찮습니다. 이미 만든 결과는 그대로 남아 있습니다.</p>
+<div class="step-title"><span class="step-no">2</span>대시보드 탭 열기</div>
+<p class="body">브라우저에서 새 탭을 열고 지금 사용 중인 code-server 주소 끝에 <code class="inline">/proxy/8000/</code>을 붙여 접속합니다. 아직 올린 자료가 없다는 안내가 표시되면 정상입니다. 이 탭은 실습이 끝날 때까지 열어 둡니다. 화면은 스스로 새로 고칩니다.</p>
+<div class="step-title"><span class="step-no">3</span>작업 폴더에서 Claude Code 시작</div>
+<div class="code-wrap" data-code-kind="terminal">
+<div class="code-head"><span class="code-label"><span aria-hidden="true" class="terminal-lights"><span class="terminal-light-close"></span><span class="terminal-light-minimize"></span><span class="terminal-light-zoom"></span></span>Terminal</span><button aria-label="Terminal 복사" class="ws-copy" data-copy-code="workshop-code-003" data-copy-label="Terminal 복사" type="button">복사</button></div>
+<pre id="workshop-code-003"><code>cd ~/case-lab &amp;&amp; claude</code></pre>
+</div>
+<p class="body">처음 시작하면 이 폴더를 신뢰할지 묻습니다. 처음에는 선택 표시가 <strong>No, exit</strong>에 있습니다. 아래 화살표 키로 <strong>Yes, I trust this folder</strong>로 옮긴 뒤 Enter를 누릅니다. 이 폴더에는 설정 파일이 들어 있어서 엑셀을 읽고 대시보드를 만드는 일은 승인 창 없이 진행됩니다.</p>
+<div class="step-title"><span class="step-no">4</span>고객 문의 대장 열기</div>
+<p class="body">첫 번째 엑셀을 Claude에게 살펴보게 합니다. 15초쯤 걸립니다. Claude가 어떤 파일인지와 살펴볼 점을 알려 주고 대시보드 탭에는 숫자 카드 네 장과 선 그래프 두 개가 나타납니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-004" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-004"><code>/excel-desk:open data/cs-tickets.xlsx</code></pre>
+</div>
+<figure style="margin:14px 0 18px;">
+<img alt="대시보드 첫 화면. 전체 건수, 평균 처리 시간, 평균 만족도, 재문의 비율 카드와 월별 건수, 월별 재문의 비율 선 그래프" loading="lazy" src="assets/day2-lab/first.png" style="width:100%; max-width:1100px; display:block; border:1px solid var(--line); border-radius:10px;"/>
+<figcaption style="margin-top:6px; font-size:13px; color:var(--muted);">첫 화면. 오른쪽 선 그래프에서 8월만 솟아 있습니다. 점 위에 마우스를 올리면 숫자가 표시됩니다.</figcaption>
+</figure>
+<div class="step-title"><span class="step-no">5</span>내 가설 적어 두기</div>
+<p class="body">조사를 시작하기 전에 원인을 한 줄로 예상해 봅니다. 대괄호 안을 내 예상으로 바꿔서 요청하세요. 화면 위쪽에 <strong>단서 1</strong>로 고정됩니다. 실습이 끝날 때 찾은 답과 맞춰 봅니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-005" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-005"><code>내 가설을 단서로 고정해 줘: 8월에는 [여기에 내 예상을 적으세요. 예: 휴가철이라 상담 인력이 부족했다]</code></pre>
+</div>
+<div class="callout tip">
+<span class="co-title">이 페이지를 쓰는 법</span>
+    상자 오른쪽의 <strong>복사</strong>를 누른 뒤 Claude Code 입력창에 붙여 넣으면 됩니다. 터미널 명령은 준비 단계에만 있고 그 뒤로는 한국어 문장으로 요청합니다.
+  </div>
+<div class="checkpoint">
+<div class="cp-title">CHECKPOINT</div>
+<label class="cp-item"><input data-cp="r0" type="checkbox"/><span>터미널에 준비가 끝났습니다가 보였다</span></label>
+<label class="cp-item"><input data-cp="r1" type="checkbox"/><span>대시보드 탭이 열렸다</span></label>
+<label class="cp-item"><input data-cp="r2" type="checkbox"/><span>8월 재문의 비율이 15.3%로 다른 달의 두 배쯤인 것을 확인했다</span></label>
+<label class="cp-item"><input data-cp="r3" type="checkbox"/><span>내 가설이 단서 1로 고정됐다</span></label>
+</div>
+</section>
+<section class="task" id="m1">
+<div class="task-head"><span class="task-num">MISSION 01</span><h2>엑셀 정리, 1위가 바뀐다</h2><span class="time-badge">25분</span></div>
+<p class="task-goal">
+    손으로 입력해 표기가 제각각인 「문의 유형」 열을 정리합니다. 정리하기 전과 후에 <strong>순위가 어떻게 달라지는지</strong> 화면에서 확인합니다.
+</p>
+<div class="step-title"><span class="step-no">1</span>엑셀을 직접 열어 보기</div>
+<p class="body">대시보드 오른쪽 위의 <strong>파일</strong> 단추를 누르고 <code class="inline">cs-tickets.xlsx</code>를 내려받아 Excel에서 엽니다. 「접수대장」 시트에서 「문의 유형」 열의 필터 단추를 눌러 목록을 살펴보세요. 배송 지연, 배송지연, 배달 늦음처럼 같은 뜻이 여러 가지로 적혀 있습니다. 「표준 분류」 시트에는 회사가 정한 표준 표기 8가지가 있습니다.</p>
+<div class="step-title"><span class="step-no">2</span>정리하기 전의 순위 보기</div>
+<p class="body">지금 상태 그대로 순위를 봅니다. 10초쯤 뒤 대시보드에 새 패널이 나타납니다. 새로 들어온 패널은 잠깐 주황색 테두리로 표시됩니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-006" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-006"><code>문의 유형 순위를 막대 패널로 대시보드에 넣어 줘</code></pre>
+</div>
+<p class="body">1위는 <strong>상품 불량 437건</strong>입니다. 배송이 늦었다는 표기는 여러 줄로 흩어져 있습니다.</p>
+<div class="step-title"><span class="step-no">3</span>표기 묶기</div>
+<p class="body">같은 뜻의 표기를 표준 표기로 묶습니다. Claude가 표기 30가지를 어떻게 묶을지 표로 보여 주고 확인을 요청합니다. 뜻이 분명하지 않은 표기는 비고 같은 다른 열을 근거로 찾아 정하거나 나에게 묻습니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-007" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-007"><code>/excel-desk:tidy cs-tickets 문의 유형</code></pre>
+</div>
+<p class="body">표를 읽어 보고 질문이 있으면 답한 뒤 진행하도록 요청합니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-008" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-008"><code>그대로 진행해 줘</code></pre>
+</div>
+<div class="step-title"><span class="step-no">4</span>1위가 바뀌는 것 확인하기</div>
+<p class="body">대시보드 위쪽에 <strong>정리 전</strong>과 <strong>정리 후</strong> 단추가 생겼습니다. 번갈아 누르면서 순위 패널을 확인하세요.</p>
+<figure style="margin:14px 0 18px;">
+<img alt="문의 유형 순위 패널 두 장. 왼쪽 정리 전에는 상품 불량 437건이 1위이고 오른쪽 정리 후에는 배송 지연 631건이 1위" loading="lazy" src="assets/day2-lab/rank.png" style="width:100%; max-width:1100px; display:block; border:1px solid var(--line); border-radius:10px;"/>
+<figcaption style="margin-top:6px; font-size:13px; color:var(--muted);">왼쪽이 정리 전, 오른쪽이 정리 후입니다. 다섯 가지 표기로 흩어져 있던 배송 지연이 631건으로 모여 1위가 됩니다.</figcaption>
+</figure>
+<p class="body"><strong>파일</strong> 단추에서 <code class="inline">cs-tickets-정리본.xlsx</code>를 내려받아 열어 보세요. 「정리본」 시트에는 표준 표기와 원래 표기가 나란히 있고 「용어집」 시트에는 묶은 기준이 적혀 있습니다.</p>
+<div class="step-title"><span class="step-no">5</span>말로 패널 더하기</div>
+<p class="body">아래 셋 가운데 하나를 골라 요청합니다. 시간이 남으면 나머지도 해 봅니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 더하기 1</span><button aria-label="Claude 세션 입력, 더하기 1 복사" class="ws-copy" data-copy-code="workshop-code-009" data-copy-label="Claude 세션 입력, 더하기 1 복사" type="button">복사</button></div>
+<pre id="workshop-code-009"><code>8월만 따로 본 문의 유형 순위 패널을 하나 더 넣어 줘</code></pre>
+</div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 더하기 2</span><button aria-label="Claude 세션 입력, 더하기 2 복사" class="ws-copy" data-copy-code="workshop-code-010" data-copy-label="Claude 세션 입력, 더하기 2 복사" type="button">복사</button></div>
+<pre id="workshop-code-010"><code>문의 유형별 재문의 비율을 막대 패널로 넣어 줘</code></pre>
+</div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 더하기 3</span><button aria-label="Claude 세션 입력, 더하기 3 복사" class="ws-copy" data-copy-code="workshop-code-011" data-copy-label="Claude 세션 입력, 더하기 3 복사" type="button">복사</button></div>
+<pre id="workshop-code-011"><code>다음 달 자료에 '늦게 옴'이라는 새 표기가 들어오면 어떻게 되는지 알려 주고 그 표기를 배송 지연으로 용어집에 더해 줘</code></pre>
+</div>
+<div class="callout tip">
+<span class="co-title">요령, 애매한 표기는 근거를 보게 합니다</span>
+    「지연 문의」처럼 어느 쪽인지 분명하지 않은 표기는 짐작으로 묶지 않습니다. "지연 문의가 배송 지연인지 비고 열로 확인해 줘"처럼 근거가 될 열을 알려 주면 Claude가 숫자로 확인한 뒤 정합니다.
+  </div>
+<div class="callout tip">
+<span class="co-title">여기까지 배운 것</span>
+    Claude는 표기를 묶는 판단만 합니다. 건수는 도구가 엑셀에서 계산하고 화면은 정해진 틀이 그립니다. 묶은 기준은 용어집 파일에 남기 때문에 다음 달 자료에도 같은 기준을 사용합니다.
+  </div>
+<div class="checkpoint">
+<div class="cp-title">CHECKPOINT</div>
+<label class="cp-item"><input data-cp="m1a" type="checkbox"/><span>정리 전 1위가 상품 불량 437건인 것을 확인했다</span></label>
+<label class="cp-item"><input data-cp="m1b" type="checkbox"/><span>정리 후 1위가 배송 지연 631건으로 바뀐 것을 확인했다</span></label>
+<label class="cp-item"><input data-cp="m1c" type="checkbox"/><span>정리본 엑셀을 내려받아 용어집 시트를 확인했다</span></label>
+<label class="cp-item"><input data-cp="m1d" type="checkbox"/><span>말로 패널을 하나 이상 더했다</span></label>
+</div>
+<div class="step-title"><span class="step-no">+</span>먼저 끝났다면 도전 과제</div>
+<table class="tbl">
+<tr><th>누구에게</th><th>해 볼 것</th></tr>
+<tr><td>누구나</td><td>순위 패널에서 <strong>배송 지연</strong> 막대를 누른 뒤 「월별 건수」 선이 어떻게 바뀌는지 확인하기. 위쪽의 조건 칩을 누르면 원래대로 돌아간다</td></tr>
+<tr><td>데이터 직군</td><td><code class="inline">8월 배송 지연 문의의 평균 처리 시간과 만족도를 다른 유형과 비교해 줘</code>라고 요청한 뒤 정리 전에는 이 숫자를 구할 수 없었던 이유를 생각해 보기</td></tr>
+<tr><td>개발자</td><td>탐색기에서 <code class="inline">desk/glossary/cs-tickets.csv</code>를 열어 형식을 확인하고 터미널에서 <code class="inline">python3 desk.py --help</code>를 실행해 도구의 명령 목록 보기</td></tr>
+</table>
+</section>
+<section class="task" id="m2">
+<div class="task-head"><span class="task-num">MISSION 02</span><h2>조사팀, 범위를 좁힌다</h2><span class="time-badge">25분</span></div>
+<p class="task-goal">
+    질문 여러 개를 <strong>조사원(subagent)</strong>에게 나눠 맡깁니다. 조사원은 각자 따로 일하고 결과만 보고합니다. 화면을 눌러 범위를 좁히고 내 조사원도 한 명 만듭니다.
+</p>
+<div class="step-title"><span class="step-no">1</span>분석 담당 둘에게 동시에 맡기기</div>
+<p class="body">excel-desk 플러그인에는 조사원이 두 명 들어 있습니다. <strong>분석 담당</strong>은 질문 하나를 맡아 숫자로 답을 찾고 패널 하나를 넣습니다. 질문 두 개를 두 명에게 동시에 맡깁니다. 30초에서 1분쯤 걸립니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-012" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-012"><code>분석 담당 둘에게 동시에 맡겨 줘. 한 명은 8월에 어떤 문의 유형이 늘었는지 주별로 조사하고 다른 한 명은 늘어난 문의가 어느 센터에 몰렸는지 조사하게 해 줘</code></pre>
+</div>
+<p class="body">Claude가 두 명에게 맡겼다고 먼저 알린 뒤 조사원이 끝날 때마다 결과를 알려 줍니다. 기다리는 동안 대시보드 탭을 확인하세요. 패널 두 개가 차례로 나타나고 패널 오른쪽 위에 만든 담당의 이름이 표시됩니다. 두 보고를 합친 정리가 나올 때까지 기다린 뒤 다음 단계로 갑니다.</p>
+<div class="step-title"><span class="step-no">2</span>화면을 눌러 범위 좁히기</div>
+<p class="body">분석 담당이 넣은 패널에서 8월에 해당하는 점이나 칸을 누릅니다. 위쪽에 조건 칩이 생기고 모든 패널이 그 조건으로 좁혀집니다. 이어서 다른 패널에서 가장 진한 칸이나 가장 긴 막대를 눌러 한 번 더 좁힙니다.</p>
+<p class="body">화면 맨 아래 <strong>해당 줄</strong> 표에는 조건에 맞는 원본 줄이 표시됩니다. 「비고」 열을 읽어 보세요. 상담원이 남긴 메모가 있습니다. 다 봤으면 위쪽의 <strong>조건 모두 지우기</strong>를 누릅니다.</p>
+<div class="step-title"><span class="step-no">3</span>찾은 것을 단서로 고정하기</div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-013" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-013"><code>두 조사에서 찾은 것을 한 줄로 단서에 고정해 줘</code></pre>
+</div>
+<div class="step-title"><span class="step-no">4</span>내 조사원 만들기</div>
+<p class="body">이번에는 조사원을 직접 만듭니다. 내가 궁금한 관점 하나만 맡는 조사원입니다. 아래 문장을 그대로 사용해도 되고 표에서 다른 관점을 골라 바꿔도 됩니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-014" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-014"><code>신선식품만 보는 조사원을 하나 만들어 줘. 이름은 fresh-watcher로 하고 상품군이 신선식품인 줄만 보면서 질문에 숫자로 답하고 패널 하나를 넣게 해 줘</code></pre>
+</div>
+<table class="tbl">
+<tr><th>관점</th><th>이름 예</th><th>바꿔 넣을 말</th></tr>
+<tr><td>야간 접수</td><td><code class="inline">night-watcher</code></td><td>접수 시간대가 야간인 줄만 보면서</td></tr>
+<tr><td>전화 문의</td><td><code class="inline">phone-watcher</code></td><td>채널이 전화인 줄만 보면서</td></tr>
+<tr><td>동부 센터</td><td><code class="inline">east-watcher</code></td><td>담당 센터가 동부인 줄만 보면서</td></tr>
+</table>
+<p class="body">조사원 파일을 저장할 때 승인 창이 뜹니다. <code class="inline">.claude/agents</code> 폴더에 파일을 작성하려는 것인지 읽어 보고 <strong>Yes</strong>를 선택합니다.</p>
+<div class="step-title"><span class="step-no">5</span>Claude Code를 종료하고 쉬기</div>
+<p class="body">종료했다가 다시 시작하면 새로 만든 조사원이 목록에 올라옵니다. <code class="inline">/exit</code>를 입력해 종료한 뒤 10분 동안 쉽니다. 돌아와서 터미널에 아래 한 줄을 실행하면 하던 대화가 그대로 이어집니다.</p>
+<div class="code-wrap" data-code-kind="terminal">
+<div class="code-head"><span class="code-label"><span aria-hidden="true" class="terminal-lights"><span class="terminal-light-close"></span><span class="terminal-light-minimize"></span><span class="terminal-light-zoom"></span></span>Terminal</span><button aria-label="Terminal 복사" class="ws-copy" data-copy-code="workshop-code-015" data-copy-label="Terminal 복사" type="button">복사</button></div>
+<pre id="workshop-code-015"><code>claude --continue</code></pre>
+</div>
+<div class="callout tip">
+<span class="co-title">요령, 조사원에게는 질문 하나만 맡깁니다</span>
+    조사원은 서로의 대화를 보지 못하고 맡은 일의 결과만 보고합니다. 그래서 질문 하나, 답의 형식, 하지 말아야 할 것을 분명히 적어 줄수록 결과가 좋습니다. 같은 자료를 여러 관점으로 볼 때는 한 명에게 길게 맡기는 것보다 여러 명에게 나눠 맡기는 쪽이 빠릅니다.
+  </div>
+<div class="checkpoint">
+<div class="cp-title">CHECKPOINT</div>
+<label class="cp-item"><input data-cp="m2a" type="checkbox"/><span>분석 담당이 넣은 패널 두 개가 화면에 나타났다</span></label>
+<label class="cp-item"><input data-cp="m2b" type="checkbox"/><span>8월을 눌러 좁힌 뒤 해당 줄 표에서 비고를 읽었다</span></label>
+<label class="cp-item"><input data-cp="m2c" type="checkbox"/><span>찾은 것이 단서로 고정됐다</span></label>
+<label class="cp-item"><input data-cp="m2d" type="checkbox"/><span>내 조사원을 만들고 Claude Code를 다시 시작했다</span></label>
+</div>
+<div class="step-title"><span class="step-no">+</span>먼저 끝났다면 도전 과제</div>
+<table class="tbl">
+<tr><th>누구에게</th><th>해 볼 것</th></tr>
+<tr><td>누구나</td><td><code class="inline">지금 맡길 수 있는 조사원을 알려 줘</code>라고 요청해 분석 담당과 검산 담당이 있는지 확인하기. 방금 만든 조사원이 목록에 없으면 다시 시작한 뒤에 나온다</td></tr>
+<tr><td>데이터 직군</td><td><code class="inline">분석 담당 셋에게 동시에 맡겨 줘. 8월 배송 지연 문의를 상품군, 채널, 접수 시간대로 각각 조사하게 해 줘</code>라고 요청해 패널 세 개가 한꺼번에 들어오는 것 확인하기</td></tr>
+<tr><td>개발자</td><td>탐색기에서 <code class="inline">.claude/agents/</code>의 내 조사원 파일을 열어 <code class="inline">tools</code> 줄과 본문이 어떻게 작성됐는지 확인하기</td></tr>
+</table>
+</section>
+<div class="callout tip" style="margin:0 0 28px;">
+<span class="co-title">휴식 10분</span>
+    돌아오면 터미널에서 <code class="inline">claude --continue</code>로 대화를 이어서 시작합니다.
+  </div>
+<section class="task" id="m3">
+<div class="task-head"><span class="task-num">MISSION 03</span><h2>검산, 그럴듯한 설명을 확인한다</h2><span class="time-badge">20분</span></div>
+<p class="task-goal">
+    조사 결과를 믿어도 되는지 확인합니다. 자료를 검산하고 <strong>그럴듯한 설명 하나</strong>가 맞는지 검산 담당에게 확인하게 합니다.
+</p>
+<div class="step-title"><span class="step-no">1</span>내 조사원에게 물어보기</div>
+<p class="body">다시 시작했으니 내 조사원에게 맡깁니다. 이름은 내가 만든 조사원으로 바꾸세요. 30초쯤 걸립니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-016" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-016"><code>fresh-watcher에게 8월 배송 지연 문의에서 신선식품이 얼마나 되는지 물어보고 패널 하나를 넣게 해 줘</code></pre>
+</div>
+<div class="step-title"><span class="step-no">2</span>자료 검산하기</div>
+<p class="body">지금까지 본 숫자를 믿어도 되는지 확인합니다. 기준은 세 가지입니다. 대장을 다시 센 월별 건수가 엑셀의 「월별 요약」 시트와 같은지, 용어집에 없는 표기가 남지 않았는지, 사람이 직접 맞춰 둔 표본 30줄과 정리 결과가 같은지 확인합니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-017" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-017"><code>/excel-desk:check cs-tickets</code></pre>
+</div>
+<figure style="margin:14px 0 18px;">
+<img alt="대시보드의 검산 통과 표시를 누른 화면. 월별 건수, 미분류 표기, 표본 정답 세 기준이 모두 통과" loading="lazy" src="assets/day2-lab/check.png" style="width:100%; max-width:620px; display:block; border:1px solid var(--line); border-radius:10px;"/>
+<figcaption style="margin-top:6px; font-size:13px; color:var(--muted);">대시보드 오른쪽의 <strong>검산 통과</strong>를 누르면 기준별 결과가 표시됩니다. 패널마다 검산 표시도 붙습니다.</figcaption>
+</figure>
+<div class="step-title"><span class="step-no">3</span>그럴듯한 설명 확인하기</div>
+<p class="body">대시보드의 <strong>줄에서 찾기</strong> 상자에 <code class="inline">폭우</code>를 입력해 보세요. 비고에 폭우 메모가 있는 줄 26개가 남고 모두 8월 12일부터 14일 사이입니다. 8월 문의가 늘어난 이유가 폭우처럼 보입니다. 찾기 상자를 지운 뒤 <strong>검산 담당</strong>에게 이 설명이 맞는지 확인하게 합니다. 50초쯤 걸립니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-018" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-018"><code>비고에 폭우 메모가 많아. 검산 담당에게 '8월 배송 지연 문의가 늘어난 것은 폭우 때문이다'라는 설명이 맞는지 확인시키고 비교한 것을 패널 하나로 남기게 해 줘</code></pre>
+</div>
+<p class="body">검산 담당은 폭우가 있었던 날과 그 앞뒤, 폭우가 있었던 다른 센터를 비교합니다. 새로 들어온 패널에서 문의가 며칠부터 늘었는지, 다른 센터는 어땠는지 직접 확인하세요.</p>
+<div class="step-title"><span class="step-no">4</span>일부러 틀려 보기</div>
+<p class="body">용어집에서 표기 하나를 빼면 어떻게 되는지 확인합니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-019" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-019"><code>실험이야. 용어집에서 '배달 늦음' 줄을 빼고 정리본을 다시 올린 다음 검산하고 대시보드를 내보내 봐. 무슨 일이 생기는지 그대로 보여 주고 고치지는 마</code></pre>
+</div>
+<p class="body">대시보드의 표시가 <strong>검산 불일치</strong>로 바뀌고 내보내기가 막힙니다. 136줄이 미분류로 빠져서 배송 지연 건수가 줄었기 때문입니다. 확인했으면 원래대로 되돌립니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-020" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-020"><code>이제 용어집을 원래대로 되돌리고 다시 검산해 줘</code></pre>
+</div>
+<div class="step-title"><span class="step-no">5</span>늦게 도착한 자료 확인하기</div>
+<div class="callout tip">
+<span class="co-title">새 자료가 도착했습니다</span>
+    물류팀이 센터 증설 일정 파일을 보내왔습니다. 파일은 <code class="inline">data/expansion-schedule.xlsx</code>에 있습니다.
+  </div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-021" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-021"><code>data/expansion-schedule.xlsx의 프로젝트 요약 시트를 보여 주고 동부 센터 증설이 언제 끝날 계획이었고 실제로 언제 끝났는지 알려 줘. 찾은 것을 한 줄로 단서에 고정해 줘</code></pre>
+</div>
+<div class="callout tip">
+<span class="co-title">여기까지 배운 것</span>
+    검산 기준은 사람이 정하고 도구가 매번 같은 방법으로 확인합니다. 방금 실험에서 표본 30줄은 통과했는데 미분류 기준이 문제를 잡았습니다. 표본에 그 표기가 들어 있지 않았기 때문입니다. 그래서 기준을 여러 개 둡니다. 그럴듯한 설명일수록 다른 곳, 다른 때와 비교해 확인합니다.
+  </div>
+<div class="checkpoint">
+<div class="cp-title">CHECKPOINT</div>
+<label class="cp-item"><input data-cp="m3a" type="checkbox"/><span>대시보드에 검산 통과가 표시됐다</span></label>
+<label class="cp-item"><input data-cp="m3b" type="checkbox"/><span>폭우 설명이 맞는지 검산 담당의 판단과 근거 숫자를 받았다</span></label>
+<label class="cp-item"><input data-cp="m3c" type="checkbox"/><span>검산 불일치와 내보내기 막힘을 확인한 뒤 되돌렸다</span></label>
+<label class="cp-item"><input data-cp="m3d" type="checkbox"/><span>동부 센터 증설의 계획 완료일과 실제 완료일을 확인했다</span></label>
+</div>
+<div class="step-title"><span class="step-no">+</span>먼저 끝났다면 도전 과제</div>
+<table class="tbl">
+<tr><th>누구에게</th><th>해 볼 것</th></tr>
+<tr><td>누구나</td><td>검산 담당이 넣은 패널에서 8월 12일 칸이나 점을 누른 뒤 해당 줄 표에서 폭우 메모가 없는 줄의 비고 읽어 보기</td></tr>
+<tr><td>데이터 직군</td><td><code class="inline">검산 담당에게 분석 담당들이 보고한 숫자를 다른 방법으로 다시 계산해서 맞는지 확인시켜 줘</code>라고 요청하기</td></tr>
+<tr><td>개발자</td><td>탐색기에서 <code class="inline">data/checks/cs-sample.csv</code>를 열어 사람이 맞춰 둔 표본이 어떤 형식인지 확인하기</td></tr>
+</table>
+</section>
+<section class="task" id="m4">
+<div class="task-head"><span class="task-num">MISSION 04</span><h2>비용, 조사비를 정산한다</h2><span class="time-badge">15분</span></div>
+<p class="task-goal">
+    지금까지 조사에 든 비용을 확인하고 같은 질문을 <strong>두 가지 방법</strong>으로 물어 비용을 비교합니다.
+</p>
+<div class="step-title"><span class="step-no">1</span>지금까지 든 비용 확인하기</div>
+<p class="body">Claude Code 입력창에 <code class="inline">/cost</code>를 입력하면 이번 대화에 든 비용이 표시됩니다. 금액은 <strong>Estimated cost</strong> 줄에 있습니다. 그 줄이 보이지 않으면 터미널을 위로 스크롤합니다. 확인했으면 Esc를 눌러 닫고 대괄호 안을 그 숫자로 바꿔 요청하세요. 대시보드 오른쪽 위에 <strong>조사 비용</strong> 단추가 생깁니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-022" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-022"><code>/cost</code></pre>
+</div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-023" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-023"><code>지금 /cost에 [금액]달러라고 나와. 'M3까지'라는 이름으로 조사 비용에 적어 줘</code></pre>
+</div>
+<div class="step-title"><span class="step-no">2</span>평소 방법으로 세기</div>
+<p class="body">먼저 평소처럼 묻습니다. Claude는 도구로 집계한 표만 읽습니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-024" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-024"><code>8월 12일에 동부 센터의 배송 지연 문의가 몇 건인지 세어 줘</code></pre>
+</div>
+<p class="body">답을 받았으면 다시 <code class="inline">/cost</code>를 입력해 금액을 확인하고 기록합니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-025" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-025"><code>지금 /cost에 [금액]달러야. '집계로 세기'라는 이름으로 적어 줘</code></pre>
+</div>
+<div class="step-title"><span class="step-no">3</span>줄을 그대로 읽혀서 세기</div>
+<p class="body">이번에는 8월 접수 640줄을 Claude가 전부 읽고 직접 세게 합니다. 실험으로 한 번만 합니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-026" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-026"><code>실험이야. 이번 한 번만 줄을 그대로 읽어서 세어 줘. rows 명령으로 8월 접수 줄의 접수일, 담당 센터, 문의 유형을 전부 읽고 8월 12일에 동부 센터의 배송 지연이 몇 건인지 직접 세어 줘. pivot은 쓰지 마</code></pre>
+</div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-027" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-027"><code>지금 /cost에 [금액]달러야. '줄 그대로 읽기'라는 이름으로 적어 줘</code></pre>
+</div>
+<div class="step-title"><span class="step-no">4</span>두 방법 비교하기</div>
+<p class="body">대시보드의 <strong>조사 비용</strong> 단추를 누르면 기록한 이름별로 늘어난 금액이 막대로 표시됩니다. 두 방법의 답이 같은지도 확인하세요. 검증할 때는 두 방법 모두 25건이었고 줄을 그대로 읽은 쪽이 비용과 시간 모두 네 배쯤 들었습니다. 금액은 사용하는 모델과 요금에 따라 달라집니다.</p>
+<figure style="margin:14px 0 18px;">
+<img alt="조사 비용 단추를 누른 화면. 기록한 이름마다 늘어난 금액이 막대로 표시된다" loading="lazy" src="assets/day2-lab/cost.png" style="width:100%; max-width:520px; display:block; border:1px solid var(--line); border-radius:10px;"/>
+<figcaption style="margin-top:6px; font-size:13px; color:var(--muted);">조사 비용 화면의 예시입니다. 금액은 예시 값입니다.</figcaption>
+</figure>
+<div class="callout tip">
+<span class="co-title">요령, 큰 자료는 통째로 읽히지 않습니다</span>
+    줄이 많은 자료는 도구로 집계한 결과만 읽게 합니다. 한 번 읽은 자료는 대화에 남아서 그 뒤의 요청도 함께 비싸집니다. 다른 주제로 넘어갈 때는 <code class="inline">/clear</code>로 대화를 비우고 시작합니다. 사람이 긴 표를 눈으로 세면 틀릴 수 있듯이 Claude도 그렇습니다.
+  </div>
+<div class="checkpoint">
+<div class="cp-title">CHECKPOINT</div>
+<label class="cp-item"><input data-cp="m4a" type="checkbox"/><span>/cost에서 금액을 확인했다</span></label>
+<label class="cp-item"><input data-cp="m4b" type="checkbox"/><span>두 방법의 답이 같은지 확인했다</span></label>
+<label class="cp-item"><input data-cp="m4c" type="checkbox"/><span>조사 비용 화면에서 두 방법의 막대를 비교했다</span></label>
+</div>
+</section>
+<section class="task" id="m5">
+<div class="task-head"><span class="task-num">MISSION 05</span><h2>내 Skill, 한 줄로 다시 실행한다</h2><span class="time-badge">20분</span></div>
+<p class="task-goal">
+    오늘 한 조사 순서를 <strong>내 Skill</strong>로 저장하고 내 업무와 가까운 다른 엑셀에 한 줄로 실행합니다.
+</p>
+<div class="step-title"><span class="step-no">1</span>오늘 한 조사를 Skill로 저장하기</div>
+<p class="body">같은 조사를 다음 달에도, 다른 엑셀에도 하려면 순서를 <strong>Skill</strong>로 저장해 둡니다. Skill은 일하는 순서를 적어 둔 문서입니다. 저장할 때 승인 창이 한 번에서 세 번 뜹니다. 내 Skill 문서를 작성하려는 것인지 읽어 보고 <strong>Yes</strong>를 선택합니다. 30초에서 45초쯤 걸립니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-028" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-028"><code>지금까지 한 조사를 my-dashboard라는 Skill로 저장해 줘. 엑셀 경로를 받아서 살펴보기, 표기 정리, 패널 넣기, 검산을 차례로 하게 해 줘. 다른 엑셀에도 쓸 수 있게 열 이름은 파일을 살펴보고 정하게 하고 이번에 넣은 패널 구성은 예시로 적어 줘</code></pre>
+</div>
+<div class="step-title"><span class="step-no">2</span>내 Skill 열어서 읽기</div>
+<p class="body">code-server 왼쪽 탐색기에서 <code class="inline">case-lab/.claude/skills/my-dashboard</code> 폴더의 <code class="inline">SKILL.md</code>를 엽니다. 한국어로 적힌 작업 순서입니다. 오늘 한 일이 어떤 순서로 적혀 있는지 읽어 보세요.</p>
+<div class="step-title"><span class="step-no">3</span>규칙 하나 더하기</div>
+<p class="body">Skill은 사용하면서 다듬는 문서입니다. 규칙을 하나 추가합니다. 승인 창이 뜨면 <strong>Yes</strong>를 선택합니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-029" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-029"><code>my-dashboard Skill에 규칙을 하나 더해 줘. 끝날 때 가장 중요한 발견 한 줄을 단서에 고정하게 해 줘</code></pre>
+</div>
+<div class="step-title"><span class="step-no">4</span>새 대화로 다시 시작하기</div>
+<p class="body"><code class="inline">/exit</code>를 입력해 종료한 뒤 터미널에서 다시 시작합니다. 이번에는 새 대화입니다. 앞의 대화 내용이 없어도 Skill만으로 같은 조사를 할 수 있는지 확인합니다.</p>
+<div class="code-wrap" data-code-kind="terminal">
+<div class="code-head"><span class="code-label"><span aria-hidden="true" class="terminal-lights"><span class="terminal-light-close"></span><span class="terminal-light-minimize"></span><span class="terminal-light-zoom"></span></span>Terminal</span><button aria-label="Terminal 복사" class="ws-copy" data-copy-code="workshop-code-030" data-copy-label="Terminal 복사" type="button">복사</button></div>
+<pre id="workshop-code-030"><code>claude</code></pre>
+</div>
+<div class="step-title"><span class="step-no">5</span>내 직군 파일에 한 줄로 실행하기</div>
+<p class="body">아래 표에서 내 업무와 가까운 파일을 하나 고르세요.</p>
+<table class="tbl">
+<tr><th>파일</th><th>내용</th><th>가까운 업무</th></tr>
+<tr><td><code class="inline">data/delivery-log.xlsx</code></td><td>배송 지연 대장 3,790줄, 센터별 일일 물량</td><td>물류 운영, 운영 기획</td></tr>
+<tr><td><code class="inline">data/hr-attendance.xlsx</code></td><td>초과근무 대장 4,760줄, 퇴사 대장, 직원 명부</td><td>인사</td></tr>
+<tr><td><code class="inline">data/orders-returns.xlsx</code></td><td>반품 대장 990줄, 주문 8,960줄</td><td>데이터 분석, BI</td></tr>
+<tr><td><code class="inline">data/ads-performance.xlsx</code></td><td>캠페인 일별 성과 830줄</td><td>마케팅, 광고</td></tr>
+</table>
+<p class="body">파일 경로만 바꿔서 실행합니다. Claude가 그 파일의 표기 묶음을 보여 주고 확인을 요청합니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-031" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-031"><code>/my-dashboard data/delivery-log.xlsx</code></pre>
+</div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-032" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-032"><code>이 묶음대로 진행해 줘</code></pre>
+</div>
+<p class="body">1분쯤 뒤 대시보드에 <strong>새 탭</strong>이 생깁니다. 앞의 미션에서 두 시간 가까이 한 일이 다른 엑셀에서 한 줄로 다시 실행됐습니다. 탭을 눌러 패널을 확인하고 검산이 통과했는지 확인하세요.</p>
+<div class="step-title"><span class="step-no">6</span>사건의 조각 맞추기</div>
+<p class="body">내 파일에서 찾은 것을 한 문장으로 적어 두세요. 다른 파일을 고른 옆 사람의 발견과 비교해 봅니다. 파일마다 같은 사건의 다른 조각이 들어 있습니다.</p>
+<div class="callout tip">
+<span class="co-title">여기까지 배운 것</span>
+    Skill에는 열 이름이 적혀 있지 않습니다. 파일을 살펴보고 그 파일에 맞게 정하라고 적혀 있습니다. 그래서 내 업무 엑셀에도 같은 한 줄을 사용할 수 있습니다. 묶음을 확인받는 단계는 일부러 남겨 두었습니다. 표기를 어떻게 묶을지는 사람이 정합니다.
+  </div>
+<div class="checkpoint">
+<div class="cp-title">CHECKPOINT</div>
+<label class="cp-item"><input data-cp="m5a" type="checkbox"/><span>내 Skill 문서를 열어 순서를 읽었다</span></label>
+<label class="cp-item"><input data-cp="m5b" type="checkbox"/><span>한 줄 실행으로 대시보드에 새 탭이 생겼다</span></label>
+<label class="cp-item"><input data-cp="m5c" type="checkbox"/><span>새 탭의 자료가 검산을 통과했다</span></label>
+<label class="cp-item"><input data-cp="m5d" type="checkbox"/><span>내 파일에서 찾은 것을 한 문장으로 적었다</span></label>
+</div>
+</section>
+<section class="task" id="m6">
+<div class="task-head"><span class="task-num">MISSION 06</span><h2>플러그인으로 묶기, 사건을 마무리한다</h2><span class="time-badge">15분</span></div>
+<p class="task-goal">
+    대시보드를 파일 하나로 내보내고 내 Skill과 조사원과 용어집을 <strong>플러그인 하나</strong>로 묶어 가져갑니다.
+</p>
+<div class="step-title"><span class="step-no">1</span>대시보드를 파일 하나로 내보내기</div>
+<p class="body">검산을 통과한 자료만 내보냅니다. 내보낸 파일은 인터넷 없이 열리고 받는 사람도 막대와 칸을 눌러 좁혀 볼 수 있습니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-033" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-033"><code>대시보드를 한 파일로 내보내 줘</code></pre>
+</div>
+<p class="body">대시보드의 <strong>파일</strong> 단추에서 <code class="inline">dashboard-날짜.html</code> 파일을 내려받아 내 컴퓨터에서 열어 보세요. 탭과 패널, 단서가 그대로 들어 있습니다.</p>
+<div class="step-title"><span class="step-no">2</span>플러그인으로 묶기</div>
+<p class="body">내 Skill, 내 조사원, 용어집, 대시보드 도구를 <strong>플러그인</strong> 하나로 묶습니다. 플러그인은 Skill과 조사원과 도구를 한꺼번에 설치하는 단위입니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-034" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-034"><code>/excel-desk:pack my-desk my-dashboard</code></pre>
+</div>
+<p class="body">Claude가 알려 주는 목록에 <code class="inline">my-dashboard</code>와 내가 만든 조사원이 들어 있는지 확인하세요.</p>
+<div class="step-title"><span class="step-no">3</span>묶음 안을 들여다보기</div>
+<p class="body">탐색기에서 <code class="inline">case-lab/out/my-desk/plugins/my-desk</code> 폴더를 펼쳐 봅니다. <code class="inline">skills</code>에는 Skill 문서가, <code class="inline">agents</code>에는 조사원이, <code class="inline">kit</code>에는 대시보드를 만드는 도구가 들어 있습니다. 오늘 사용한 excel-desk 플러그인도 같은 구조입니다.</p>
+<div class="step-title"><span class="step-no">4</span>내려받기</div>
+<p class="body">대시보드의 <strong>파일</strong> 단추에서 <code class="inline">my-desk.zip</code>을 내려받습니다. 압축 파일 안의 <code class="inline">README.md</code>에 설치하는 방법이 적혀 있습니다.</p>
+<div class="callout warn">
+<span class="co-title">회사에서 사용할 때</span>
+    플러그인의 도구는 Python 3과 openpyxl이 설치된 컴퓨터에서 동작합니다. 회사 컴퓨터에 플러그인을 설치해도 되는지, 업무 엑셀을 Claude Code로 다뤄도 되는지는 회사 정책을 먼저 확인하세요. 내보낸 대시보드 파일에는 원본 줄이 들어 있으므로 보내기 전에 받는 사람을 확인합니다.
+  </div>
+<div class="callout tip">
+<span class="co-title">내 가설과 맞춰 보기</span>
+    대시보드 맨 위의 단서 1에 처음 적은 가설이 있습니다. 그 아래 단서들과 비교해 보세요. 처음 예상과 무엇이 같고 무엇이 달랐나요?
+  </div>
+<div class="checkpoint">
+<div class="cp-title">CHECKPOINT</div>
+<label class="cp-item"><input data-cp="m6a" type="checkbox"/><span>내보낸 대시보드를 내 컴퓨터에서 열어 눌러 봤다</span></label>
+<label class="cp-item"><input data-cp="m6b" type="checkbox"/><span>플러그인 목록에 내 Skill과 내 조사원이 들어 있다</span></label>
+<label class="cp-item"><input data-cp="m6c" type="checkbox"/><span>my-desk.zip을 내려받았다</span></label>
+</div>
+</section>
+<section class="task" id="more">
+<div class="task-head"><span class="task-num">BONUS</span><h2>시간이 남으면 더 해 보기</h2><span class="time-badge">선택</span></div>
+<p class="task-goal">
+    여섯 미션을 모두 마친 분을 위한 실습 네 가지입니다. 순서는 정해져 있지 않습니다. 마음에 드는 것 하나만 골라도 됩니다. 체크포인트와 위쪽 진행 표시에는 포함되지 않습니다.
+</p>
+<table class="tbl">
+<tr><th>실습</th><th>해 보는 것</th></tr>
+<tr><td>1. 설치해서 실행하기</td><td>묶은 플러그인을 설치하고 빈 폴더에서 실행한다</td></tr>
+<tr><td>2. 내 업무 엑셀과 같은 형식으로 시험하기</td><td>실제 자료 없이 열 이름만으로 내 업무에 맞는지 확인한다</td></tr>
+<tr><td>3. 다른 시트 잇기</td><td>같은 파일의 다른 시트를 올려 원인을 한 단계 더 확인한다</td></tr>
+<tr><td>4. 보고 마무리</td><td>받는 사람 입장에서 검토하게 한 뒤 메일 문안을 받는다</td></tr>
+</table>
+<div class="step-title"><span class="step-no">1</span>묶은 플러그인을 설치해서 실행하기</div>
+<p class="body"><code class="inline">/exit</code>로 Claude Code를 종료한 뒤 터미널에서 아래 다섯 줄을 차례로 실행합니다. 앞의 두 줄은 내 플러그인을 설치합니다. 뒤의 세 줄은 빈 폴더를 만들어 엑셀 하나와 권한 설정 파일을 복사한 뒤 그 폴더에서 Claude Code를 시작합니다. 권한 설정 파일을 복사하지 않으면 명령을 실행할 때마다 승인 창이 뜹니다. 새 폴더이므로 신뢰할지 다시 묻습니다. 아래 화살표 키로 Yes, I trust this folder를 고릅니다.</p>
+<div class="code-wrap" data-code-kind="terminal">
+<div class="code-head"><span class="code-label"><span aria-hidden="true" class="terminal-lights"><span class="terminal-light-close"></span><span class="terminal-light-minimize"></span><span class="terminal-light-zoom"></span></span>Terminal, 설치 1/2</span><button aria-label="Terminal, 설치 1/2 복사" class="ws-copy" data-copy-code="workshop-code-035" data-copy-label="Terminal, 설치 1/2 복사" type="button">복사</button></div>
+<pre id="workshop-code-035"><code>claude plugin marketplace add ~/case-lab/out/my-desk</code></pre>
+</div>
+<div class="code-wrap" data-code-kind="terminal">
+<div class="code-head"><span class="code-label"><span aria-hidden="true" class="terminal-lights"><span class="terminal-light-close"></span><span class="terminal-light-minimize"></span><span class="terminal-light-zoom"></span></span>Terminal, 설치 2/2</span><button aria-label="Terminal, 설치 2/2 복사" class="ws-copy" data-copy-code="workshop-code-036" data-copy-label="Terminal, 설치 2/2 복사" type="button">복사</button></div>
+<pre id="workshop-code-036"><code>claude plugin install my-desk@my-desk-market</code></pre>
+</div>
+<div class="code-wrap" data-code-kind="terminal">
+<div class="code-head"><span class="code-label"><span aria-hidden="true" class="terminal-lights"><span class="terminal-light-close"></span><span class="terminal-light-minimize"></span><span class="terminal-light-zoom"></span></span>Terminal, 새 폴더 1/3</span><button aria-label="Terminal, 새 폴더 1/3 복사" class="ws-copy" data-copy-code="workshop-code-037" data-copy-label="Terminal, 새 폴더 1/3 복사" type="button">복사</button></div>
+<pre id="workshop-code-037"><code>mkdir -p ~/my-work/data &amp;&amp; cp ~/case-lab/data/orders-returns.xlsx ~/my-work/data/</code></pre>
+</div>
+<div class="code-wrap" data-code-kind="terminal">
+<div class="code-head"><span class="code-label"><span aria-hidden="true" class="terminal-lights"><span class="terminal-light-close"></span><span class="terminal-light-minimize"></span><span class="terminal-light-zoom"></span></span>Terminal, 새 폴더 2/3</span><button aria-label="Terminal, 새 폴더 2/3 복사" class="ws-copy" data-copy-code="workshop-code-048" data-copy-label="Terminal, 새 폴더 2/3 복사" type="button">복사</button></div>
+<pre id="workshop-code-048"><code>mkdir -p ~/my-work/.claude &amp;&amp; cp ~/case-lab/.claude/settings.json ~/my-work/.claude/</code></pre>
+</div>
+<div class="code-wrap" data-code-kind="terminal">
+<div class="code-head"><span class="code-label"><span aria-hidden="true" class="terminal-lights"><span class="terminal-light-close"></span><span class="terminal-light-minimize"></span><span class="terminal-light-zoom"></span></span>Terminal, 새 폴더 3/3</span><button aria-label="Terminal, 새 폴더 3/3 복사" class="ws-copy" data-copy-code="workshop-code-038" data-copy-label="Terminal, 새 폴더 3/3 복사" type="button">복사</button></div>
+<pre id="workshop-code-038"><code>cd ~/my-work &amp;&amp; claude</code></pre>
+</div>
+<p class="body">새 폴더에서는 준비를 한 번 실행한 뒤 내 Skill을 실행합니다. 대시보드 주소는 Claude가 알려 주는 번호를 사용합니다. 앞의 대시보드가 8000번을 사용하고 있으므로 다른 번호로 열립니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 준비</span><button aria-label="Claude 세션 입력, 준비 복사" class="ws-copy" data-copy-code="workshop-code-039" data-copy-label="Claude 세션 입력, 준비 복사" type="button">복사</button></div>
+<pre id="workshop-code-039"><code>/my-desk:start</code></pre>
+</div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 실행</span><button aria-label="Claude 세션 입력, 실행 복사" class="ws-copy" data-copy-code="workshop-code-040" data-copy-label="Claude 세션 입력, 실행 복사" type="button">복사</button></div>
+<pre id="workshop-code-040"><code>/my-desk:my-dashboard data/orders-returns.xlsx</code></pre>
+</div>
+<div class="step-title"><span class="step-no">2</span>내 업무 엑셀과 같은 형식으로 시험하기</div>
+<p class="body">실제 업무 자료는 실습 서버에 올리지 않습니다. 대신 열 이름만 알려 주고 같은 형식의 연습 파일을 만들게 한 뒤 내 Skill을 실행합니다. 대괄호 안을 내 업무 엑셀의 열 이름으로 바꾸세요.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 연습 파일 만들기</span><button aria-label="Claude 세션 입력, 연습 파일 만들기 복사" class="ws-copy" data-copy-code="workshop-code-041" data-copy-label="Claude 세션 입력, 연습 파일 만들기 복사" type="button">복사</button></div>
+<pre id="workshop-code-041"><code>내 업무 엑셀과 같은 형식의 연습 파일을 만들어 줘. 열은 [요청일, 부서, 요청 유형, 처리 시간(시간), 메모]이고 300줄쯤, 석 달 치로 만들어 줘. 요청 유형은 손으로 입력한 것처럼 같은 뜻을 여러 표기로 섞어 줘. 지어낸 자료라고 첫 시트에 적고 data/my-sample.xlsx로 저장해 줘. 만드는 데 쓰는 파일은 이 폴더 안에 둬</code></pre>
+</div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 실행</span><button aria-label="Claude 세션 입력, 실행 복사" class="ws-copy" data-copy-code="workshop-code-042" data-copy-label="Claude 세션 입력, 실행 복사" type="button">복사</button></div>
+<pre id="workshop-code-042"><code>/my-dashboard data/my-sample.xlsx</code></pre>
+</div>
+<div class="step-title"><span class="step-no">3</span>다른 시트 잇기</div>
+<p class="body">배송 지연 대장 파일에는 센터별 하루 물량 시트가 있습니다. 동부 센터가 하루에 처리할 수 있는 물량과 실제 배송 건수를 비교합니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-043" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-043"><code>data/delivery-log.xlsx의 일일 물량 시트도 올려 줘. 동부 센터의 8월 일별 배송 건수와 처리 가능 물량을 비교할 수 있게 패널로 넣고 처리 가능 물량을 넘은 날이 며칠부터 며칠까지인지 알려 줘</code></pre>
+</div>
+<div class="step-title"><span class="step-no">4</span>보고 마무리, 검토받고 메일 쓰기</div>
+<p class="body">보고를 보내기 전에 받는 사람 입장에서 한 번 읽어 봅니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 검토받기</span><button aria-label="Claude 세션 입력, 검토받기 복사" class="ws-copy" data-copy-code="workshop-code-044" data-copy-label="Claude 세션 입력, 검토받기 복사" type="button">복사</button></div>
+<pre id="workshop-code-044"><code>지금 대시보드와 단서를 받는 팀장 입장에서 읽어 줘. 물어볼 만한 질문 세 개와 근거가 가장 약한 곳 하나를 짚어 줘. 아직 고치지는 마</code></pre>
+</div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력, 보강하고 메일 쓰기</span><button aria-label="Claude 세션 입력, 보강하고 메일 쓰기 복사" class="ws-copy" data-copy-code="workshop-code-045" data-copy-label="Claude 세션 입력, 보강하고 메일 쓰기 복사" type="button">복사</button></div>
+<pre id="workshop-code-045"><code>짚은 곳을 보강할 패널이나 단서를 더하고 내보낸 대시보드를 첨부해 보낼 메일 본문을 다섯 줄로 써 줘. 숫자는 대시보드에 있는 것만 써 줘</code></pre>
+</div>
+<div class="callout warn">
+<span class="co-title">보내는 것은 사람이</span>
+    Claude는 문안만 작성합니다. 숫자와 받는 사람을 확인하고 보내는 일은 사람이 합니다.
+  </div>
+</section>
+<section class="task" id="help">
+<div class="task-head"><span class="task-num">HELP</span><h2>막히면</h2><span class="time-badge">참고</span></div>
+<p class="task-goal">
+    아래에서 내 증상을 찾아 적힌 대로 해 보세요. 그래도 해결되지 않으면 손을 들어 진행자를 부르세요.
+</p>
+<div class="step-title"><span class="step-no">?</span>대시보드가 열리지 않는다</div>
+<p class="body">주소 끝의 빗금까지 입력했는지 확인하세요. 붙일 주소는 <code class="inline">/proxy/8000/</code>입니다. 그래도 열리지 않으면 Claude에게 이렇게 요청합니다. Claude가 알려 주는 번호가 8000이 아니면 그 번호를 사용합니다.</p>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-046" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-046"><code>대시보드 화면을 켜 줘</code></pre>
+</div>
+<div class="step-title"><span class="step-no">?</span>/cost에서 금액을 찾지 못한다</div>
+<p class="body">금액은 화면 위쪽 Session 아래의 Estimated cost 줄에 있습니다. 터미널이 낮으면 그 줄이 위로 밀려나므로 마우스 휠로 터미널을 위로 스크롤합니다. Usage by model 줄 끝의 괄호 안에도 모델별 금액이 있습니다. 사용 중인 요금제에 따라 금액 대신 사용량 안내만 표시될 수 있습니다. 그때는 진행자를 부르고 금액 대신 각 방법에 걸린 시간을 비교합니다.</p>
+<div class="step-title"><span class="step-no">?</span>검산 불일치가 계속 표시된다</div>
+<div class="code-wrap prompt" data-code-kind="prompt">
+<div class="code-head"><span class="code-label">Claude 세션 입력</span><button aria-label="Claude 세션 입력 복사" class="ws-copy" data-copy-code="workshop-code-047" data-copy-label="Claude 세션 입력 복사" type="button">복사</button></div>
+<pre id="workshop-code-047"><code>검산이 불일치인 자료를 모두 찾아 원인을 알려 주고 용어집을 고쳐서 통과시켜 줘. 검산 기준과 표본 정답은 바꾸지 마</code></pre>
+</div>
+<table class="tbl">
+<tr><th>증상</th><th>해 볼 것</th></tr>
+<tr><td>시작할 때 <code class="inline">this folder isn't trusted</code>가 표시되고 끝난다</td><td>신뢰 확인 창에서 No, exit가 선택됐다. <code class="inline">claude</code>를 다시 실행하고 아래 화살표 키로 Yes, I trust this folder를 고른 뒤 Enter를 누른다</td></tr>
+<tr><td>승인 창이 뜬다</td><td>무엇을 하려는지 읽어 본다. 이 폴더 안의 파일을 작성하거나 <code class="inline">python3 desk.py</code>를 실행하는 일이면 Yes를 선택한다. 모르는 명령이면 진행자를 부른다</td></tr>
+<tr><td><code class="inline">/excel-desk:</code>을 입력해도 목록이 나타나지 않는다</td><td>Claude Code를 종료했다가 다시 시작한다. 그래도 나타나지 않으면 준비 1번의 둘째 줄을 다시 실행한다</td></tr>
+<tr><td>내 조사원을 찾지 못한다고 한다</td><td><code class="inline">/exit</code>로 종료한 뒤 <code class="inline">claude --continue</code>로 다시 시작한다</td></tr>
+<tr><td><code class="inline">/my-dashboard</code>를 찾지 못한다고 한다</td><td>Claude Code를 종료했다가 <code class="inline">~/case-lab</code> 폴더에서 다시 시작한다</td></tr>
+<tr><td>내 Skill이나 조사원을 저장하지 못했다고 한다</td><td>저장할 때 뜨는 승인 창에서 Yes를 선택한 뒤 다시 요청한다</td></tr>
+<tr><td>패널이 화면에 나타나지 않는다</td><td>대시보드 탭을 새로 고친다. 탭이 여러 개면 위쪽에서 자료 탭을 바꿔 본다</td></tr>
+<tr><td>내려받은 엑셀이 보호된 보기로 열린다</td><td>위쪽 노란 띠의 편집 사용을 누른다</td></tr>
+<tr><td>자료를 받을 때 <code class="inline">already exists</code>가 표시된다</td><td>자료를 이미 내려받았다는 뜻이다. 준비 1번의 둘째 줄부터 실행한다</td></tr>
+<tr><td>준비 1번에서 <code class="inline">[중단]</code>이 표시된다</td><td>화면을 그대로 두고 진행자를 부른다</td></tr>
+</table>
+</section>
+<section class="wrapup" id="wrapup">
+<h2>마무리</h2>
+<p class="sub">오늘 한 일과 그때 사용한 기능을 나란히 놓고 정리합니다.</p>
+<table class="tbl">
+<tr><th>한 일</th><th>사용한 기능</th></tr>
+<tr><td>엑셀을 말로 살펴보고 표기를 정리했다</td><td>플러그인에 담긴 Skill</td></tr>
+<tr><td>질문을 나눠 여러 명에게 동시에 맡겼다</td><td>subagent</td></tr>
+<tr><td>내 관점만 맡는 조사원을 만들었다</td><td>내 subagent</td></tr>
+<tr><td>숫자와 설명이 맞는지 확인했다</td><td>검산 기준, 검산 담당 subagent</td></tr>
+<tr><td>조사에 든 비용을 확인하고 두 방법을 비교했다</td><td>/cost</td></tr>
+<tr><td>조사 순서를 저장해 다른 엑셀에 한 줄로 실행했다</td><td>내 Skill</td></tr>
+<tr><td>Skill과 조사원과 도구를 묶어 내려받았다</td><td>내 플러그인</td></tr>
+</table>
+<details style="margin:18px 0;">
+<summary style="cursor:pointer; font-weight:700;">사건 전체 보기 (미션을 마친 뒤에 펼치세요)</summary>
+<table class="tbl">
+<tr><th>파일</th><th>들어 있던 조각</th></tr>
+<tr><td>ads-performance</td><td>8월 3일부터 16일까지 한여름 장보기 주간 광고비가 크게 늘었다</td></tr>
+<tr><td>orders-returns 주문</td><td>8월 10일부터 16일까지 주문이 평소의 두 배 가까이 몰렸다</td></tr>
+<tr><td>expansion-schedule</td><td>동부 센터 분류 설비 증설은 7월 31일 완료 계획이었지만 9월 18일에 끝났다</td></tr>
+<tr><td>delivery-log</td><td>동부 센터에서 물량 초과 지연이 8월 10일부터 2주 동안 집중됐다</td></tr>
+<tr><td>cs-tickets</td><td>배송 지연 문의와 재문의가 늘었다. 폭우 메모는 26건뿐이었다</td></tr>
+<tr><td>orders-returns 반품</td><td>배송 지연 반품이 신선식품 중심으로 늘었다</td></tr>
+<tr><td>hr-attendance</td><td>동부 센터 초과근무가 늘었고 9월과 10월에 단기 계약 퇴사가 늘었다</td></tr>
+</table>
+<p class="body">할인 행사로 주문이 몰렸는데 동부 센터의 증설이 끝나지 않아 물량을 처리하지 못했고 그 영향이 배송, 문의, 반품, 근무로 이어졌습니다. 8월 12일과 13일의 폭우는 같은 시기에 겹친 일이었습니다.</p>
+</details>
+<div class="next-box">
+<div>
+<div class="nx-label">NEXT</div>
+<h3>내 업무에서 다시 사용하기</h3>
+<p>되풀이하는 <strong>내 엑셀 업무 한 가지</strong>를 골라 같은 순서로 해 봅니다. 엑셀을 살펴보고 표기를 정리하고 눌러 볼 패널을 넣고 검산한 뒤 내보냅니다. 내려받은 <code class="inline">my-desk.zip</code>과 대시보드 파일이 출발점입니다. 실제 자료를 다루기 전에 회사의 자료 정책을 확인하세요.</p>
+</div>
+</div>
+</section>
+</div>
+</div>
+<footer>
+<div class="who">Claude Code Deep Dive Workshop, Capstone 8</div>
+<div>기준: Claude Code 2.1.x, excel-desk 0.1.0, 2026.12. 샘플 엑셀과 예시 화면의 숫자는 모두 실습용으로 지어낸 자료에서 나온 값입니다.</div>
+</footer>
+
+</div>
+<section class="reading-check js-only" aria-label="읽기 기록">
+  <div><p class="eyebrow">READING CHECK</p><h2>이 페이지를 읽으셨나요?</h2>
+    <p>읽음 표시는 실습 체크포인트와 별도로 관리됩니다. <span data-chapter-state>아직 읽지 않음</span></p></div>
+  <button class="button primary-button" type="button" data-progress-toggle aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span data-toggle-label>읽음으로 표시</span></button>
+</section>
+<nav class="page-pagination" aria-label="과정 이동">
+  <a class="pagination-link" href="#workshop-main"><span><small>이 실습</small><strong>처음으로</strong></span></a>
+  <a class="pagination-link next" href="#help"><span><small>막혔다면</small><strong>막히면 다시 보기</strong></span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+</nav></article>
+      <details class="article-toc" data-page-toc open><summary>이 페이지에서<span class="toc-toggle" aria-hidden="true">⌄</span></summary><nav aria-label="페이지 목차"><aside aria-label="미션 목차" class="sidenav">
+<div class="nav-title">MISSIONS / 140분</div>
+<a data-nav="ready" data-toc-link="" href="#ready"><span class="dot"></span>준비<span class="nav-time">10분</span></a>
+<a data-nav="m1" data-toc-link="" href="#m1"><span class="dot"></span>M1 엑셀 정리<span class="nav-time">25분</span></a>
+<a data-nav="m2" data-toc-link="" href="#m2"><span class="dot"></span>M2 조사팀<span class="nav-time">25분</span></a>
+<a data-nav="m3" data-toc-link="" href="#m3"><span class="dot"></span>M3 검산<span class="nav-time">20분</span></a>
+<a data-nav="m4" data-toc-link="" href="#m4"><span class="dot"></span>M4 비용<span class="nav-time">15분</span></a>
+<a data-nav="m5" data-toc-link="" href="#m5"><span class="dot"></span>M5 내 Skill<span class="nav-time">20분</span></a>
+<a data-nav="m6" data-toc-link="" href="#m6"><span class="dot"></span>M6 플러그인<span class="nav-time">15분</span></a>
+<a data-nav="more" data-toc-link="" href="#more"><span class="dot"></span>더 해 보기<span class="nav-time">선택</span></a>
+<a data-nav="help" data-toc-link="" href="#help"><span class="dot"></span>막히면<span class="nav-time">참고</span></a>
+<a data-nav="wrapup" data-toc-link="" href="#wrapup"><span class="dot"></span>마무리<span class="nav-time"></span></a>
+</aside></nav><a class="back-to-top" href="#workshop-main">맨 위로 ↑</a></details>
+    </div>
+  </main>
+  <footer class="site-footer"><span>CLAUDE CODE DEEP DIVE WORKSHOP <span class="footer-date">My Workshop Reader</span></span><a href="#workshop-main">맨 위로 ↑</a></footer>
+</div>
+<p class="reader-status" data-reader-status role="status" aria-live="polite"></p>
+<script>
+(function () {
+  "use strict";
+  var taskGroups = { ready:["r0","r1","r2","r3"], m1:["m1a","m1b","m1c","m1d"], m2:["m2a","m2b","m2c","m2d"], m3:["m3a","m3b","m3c","m3d"], m4:["m4a","m4b","m4c"], m5:["m5a","m5b","m5c","m5d"], m6:["m6a","m6b","m6c"] };
+  var state = {};
+  function refresh() {
+    var doneCount = 0;
+    Object.keys(taskGroups).forEach(function (task) {
+      var allDone = taskGroups[task].every(function (cp) { return state[cp]; });
+      if (allDone) doneCount++;
+      var seg = document.querySelector('.seg[data-task="' + task + '"]');
+      if (seg) seg.classList.toggle("done", allDone);
+      var nav = document.querySelector('.sidenav a[data-nav="' + task + '"]');
+      if (nav) nav.classList.toggle("done", allDone);
+    });
+    var pc = document.getElementById("progress-count");
+    if (pc) pc.textContent = doneCount + "/7";
+  }
+  document.querySelectorAll('.cp-item input[type="checkbox"]').forEach(function (cb) {
+    cb.addEventListener("change", function () { state[cb.dataset.cp] = cb.checked; refresh(); });
+  });
+  document.querySelectorAll(".seg").forEach(function (seg) {
+    seg.addEventListener("click", function () {
+      var el = document.getElementById(seg.dataset.task);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  var sections = document.querySelectorAll("section[id]");
+  var navLinks = document.querySelectorAll(".sidenav a[data-nav]");
+  var segs = document.querySelectorAll(".seg[data-task]");
+  if ("IntersectionObserver" in window) {
+    var current = null;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { if (entry.isIntersecting) current = entry.target.id; });
+      if (!current) return;
+      navLinks.forEach(function (a) { a.classList.toggle("active", a.dataset.nav === current); });
+      segs.forEach(function (s) { s.classList.toggle("active", s.dataset.task === current); });
+    }, { rootMargin: "-20% 0px -65% 0px" });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+<script src="assets/reader.js"></script>
+<script src="assets/workshop.js"></script>
+</body></html>

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(python3:*)",
+      "Read(~/.claude/plugins/**)",
+      "Read(~/desk-kit/**)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Bash(rm -rf:*)",
+      "Bash(curl:*)",
+      "Bash(sudo:*)"
+    ]
+  }
+}

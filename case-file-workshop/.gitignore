@@ -1,0 +1,8 @@
+# 실습 중 생기는 파일
+workspace/desk/
+workspace/out/
+workspace/desk.py
+workspace/.claude/skills/
+workspace/.claude/agents/
+__pycache__/
+.DS_Store

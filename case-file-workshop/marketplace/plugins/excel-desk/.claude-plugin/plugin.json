@@ -1,0 +1,8 @@
+{
+  "name": "excel-desk",
+  "description": "엑셀 대장을 정리하고 눌러서 좁혀 보는 HTML 대시보드를 만들고 결과를 검산한다. 모델은 표기 묶기와 패널 정의만 하고 화면과 계산은 정해진 도구가 한다.",
+  "version": "0.1.0",
+  "author": { "name": "Claude Code Workshop" },
+  "license": "Proprietary",
+  "keywords": ["excel", "dashboard", "html", "data-cleaning", "subagent", "workshop"]
+}

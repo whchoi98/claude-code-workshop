@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "desk-kit",
+  "owner": { "name": "Claude Code Workshop" },
+  "description": "Claude Code 워크숍 실습용 플러그인 모음",
+  "plugins": [
+    {
+      "name": "excel-desk",
+      "source": "./plugins/excel-desk",
+      "description": "엑셀 대장을 정리하고 눌러서 좁혀 보는 대시보드를 만들고 검산하는 Skill 일곱 개와 조사원 둘",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}
